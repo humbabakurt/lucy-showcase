@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Lucy · Interactive Demo (synthetic data)</title>
+<style>
+:root{--bg:#09050f;--p1:#140c20;--p2:#1c1130;--line:#2f1f4d;--pur:#8b5cf6;--pur2:#a855f7;--tx:#ece6f7;--mut:#a597bd;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(1200px 600px at 80% -10%,#2a1250 0,transparent 60%),var(--bg);min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.orb{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4a1ff,#7c3aed 45%,#000 85%);box-shadow:0 0 24px #7c3aed88;animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:hue-rotate(0) brightness(1)}50%{filter:hue-rotate(-20deg) brightness(.7)}}
+h1{font-size:20px;margin:0;letter-spacing:.3px}
+.sub{color:var(--mut);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--p1);color:var(--tx);border-radius:999px;padding:4px 10px;font-size:12px}
+.badge.ok{border-color:#1f6f55;color:var(--ok)}.badge.warn{border-color:#7a5b12;color:var(--warn)}.badge.pur{border-color:#5b34a8;color:#c4a1ff}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lang button{background:transparent;border:1px solid var(--line);color:var(--mut);padding:4px 10px;cursor:pointer;font:inherit;font-size:12px}
+.lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0}
+.lang button[aria-pressed=true]{background:var(--pur);color:#fff;border-color:var(--pur)}
+nav{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+nav button{flex:1 1 150px;background:var(--p1);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit;font-weight:600}
+nav button[aria-selected=true]{background:linear-gradient(135deg,#5b21b6,#2e1065);color:#fff;border-color:var(--pur)}
+section.tab{display:none;background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:16px}
+section.tab.on{display:block}
+h2{margin:0 0 4px;font-size:17px}
+p.lead{margin:0 0 14px;color:var(--mut);font-size:13px}
+button.b,input,select,textarea{font:inherit;color:var(--tx)}
+button.b{background:var(--p2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.b:hover{border-color:var(--pur)}
+button.b.pri{background:var(--pur);border-color:var(--pur);color:#fff}
+button.b.danger{border-color:#7f1d1d;color:var(--bad)}
+input,select,textarea{background:#0e0817;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pur);border-color:transparent}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:#24143f;border:1px solid #3d2470;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;color:var(--tx)}
+.chip:hover{background:#34205c}
+.chat{height:340px;overflow:auto;background:#0b0612;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.msg.u{align-self:flex-end;background:#4c1d95}.msg.a{align-self:flex-start;background:#1d1230;border:1px solid var(--line)}
+.acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.acts button{font-size:11px;padding:3px 8px}
+.row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}
+.voice{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.wave{display:flex;align-items:center;gap:3px;height:28px}
+.wave i{display:block;width:3px;height:6px;background:var(--pur2);border-radius:2px}
+.listening .wave i{animation:w .9s ease-in-out infinite}
+.wave i:nth-child(3n){animation-delay:.15s!important}.wave i:nth-child(3n+1){animation-delay:.3s!important}.wave i:nth-child(5n){animation-delay:.45s!important}
+@keyframes w{0%,100%{height:5px}50%{height:26px}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+pre{background:#05030a;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0;max-height:120px}
+.rec{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;flex-wrap:wrap}
+.rec .val{font-family:ui-monospace,Menlo,monospace;letter-spacing:.5px;min-width:150px;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2e1065;border:1px solid var(--pur);padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:92vw}
+.toast.on{opacity:1}
+.err{color:var(--bad)}
+footer{margin:20px 0 8px;color:var(--mut);font-size:12px;text-align:center}
+footer a{color:#c4a1ff}
+.bots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.bot{cursor:pointer;border:1px solid var(--line);background:#0e0817;color:var(--tx);font:inherit;border-radius:8px;padding:6px 10px;font-size:12px}
+.bot[aria-pressed=true]{border-color:var(--pur);background:#24143f}
+.kv{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="orb" aria-hidden="true"></div><div><h1>Lucy <span class="sub" data-i18n="demoWord">Interactive Demo</span></h1><div class="sub" data-i18n="tagline">Private AI assistant platform · by ee-digital</div></div></div>
+  <div class="top">
+    <span class="badge pur" data-testid="demo-badge"><span class="dot"></span><span data-i18n="badge">Interactive Demo · 100% Synthetic Data · Zero Backend Secrets</span></span>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="en" aria-pressed="true">EN</button><button data-lang="de" aria-pressed="false">DE</button><button data-lang="tr" aria-pressed="false">TR</button>
+    </div>
+  </div>
+</header>
+
+<nav role="tablist">
+  <button role="tab" data-tab="cockpit" aria-selected="true" data-i18n="tabCockpit">Cockpit</button>
+  <button role="tab" data-tab="vault" aria-selected="false" data-i18n="tabVault">Zero-Knowledge Vault</button>
+  <button role="tab" data-tab="bots" aria-selected="false" data-i18n="tabBots">Isolated Sub-Bots</button>
+  <button role="tab" data-tab="acc" aria-selected="false" data-i18n="tabAcc">Swiss KMU Accounting</button>
+</nav>
+
+<section class="tab on" id="tab-cockpit" data-testid="tab-cockpit">
+  <h2 data-i18n="cockTitle">Cockpit</h2>
+  <p class="lead" data-i18n="cockLead">A scripted assistant with synthetic answers. Nothing leaves your browser.</p>
+  <div class="chips" id="chips"></div>
+  <div class="chat" id="chat" data-testid="chat" aria-live="polite"></div>
+  <div class="row"><input id="chatIn" data-i18n-ph="askPh" placeholder="Ask something…" autocomplete="off" aria-label="Message"><button class="b pri" id="chatSend" data-i18n="send">Send</button></div>
+  <div class="voice" id="voice">
+    <button class="b" id="voiceBtn" data-testid="voice-btn" aria-pressed="false" data-i18n="voiceOn">🎙 Voice mode</button>
+    <div class="wave" id="wave" aria-hidden="true"></div>
+    <span class="sub" id="voiceTxt" data-i18n="voiceOff">Voice mode off (simulation, no microphone is used)</span>
+  </div>
+</section>
+
+<section class="tab" id="tab-vault" data-testid="tab-vault">
+  <h2 data-i18n="vTitle">Zero-Knowledge Vault</h2>
+  <p class="lead" data-i18n="vLead">Real AES-256-GCM via your browser's Web Crypto API. The key is random, lives only in this tab's memory and nothing is sent anywhere.</p>
+  <div class="kv"><span class="badge ok">AES-256-GCM</span><span class="badge ok">96-bit random IV / record</span><span class="badge ok">HKDF-SHA256</span><span class="badge ok">AAD = tenant:record-id</span></div>
+  <div class="grid">
+    <div class="card">
+      <h2 data-i18n="vAdd">Add a record</h2>
+      <label for="vLabel" data-i18n="vLabel">Label</label><input id="vLabel" value="Demo router login">
+      <label for="vSecret" data-i18n="vSecret">Secret value</label><input id="vSecret" value="correct-horse-battery-staple">
+      <div class="row"><button class="b pri" id="vAddBtn" data-testid="vadd" data-i18n="vAddBtn">Encrypt &amp; store</button><button class="b" id="vGenBtn" data-testid="vgen" data-i18n="vGen">Generate 22-char password</button></div>
+      <div class="sub" id="vGenOut" data-testid="gen-out" style="margin-top:8px;word-break:break-all"></div>
+      <div class="sub" style="margin-top:10px" data-i18n="vNote">Reveal auto-hides after 15 s. Copy clears the clipboard after 30 s.</div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="vRecords">Records</h2>
+      <div id="vList" data-testid="vault-list"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="row" style="margin-top:0;flex-wrap:wrap"><button class="b" id="vRowBtn" data-testid="show-row" data-i18n="vRow">Show encrypted D1 row</button><button class="b danger" id="vTamperBtn" data-testid="tamper" data-i18n="vTamper">Flip one bit &amp; try to decrypt</button></div>
+    <pre id="vRowOut" data-testid="row-out" hidden></pre>
+    <div id="vTamperOut" data-testid="tamper-out" class="sub" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-bots" data-testid="tab-bots">
+  <h2 data-i18n="bTitle">Isolated Sub-Bots</h2>
+  <p class="lead" data-i18n="bLead">Create purpose-built bots from templates. Every sub-bot is walled off from the vault and accounting data.</p>
+  <div class="grid">
+    <div class="card">
+      <h2 data-i18n="bNew">New sub-bot</h2>
+      <label for="bTpl" data-i18n="bTpl">Template</label><select id="bTpl" data-testid="tpl"></select>
+      <label for="bName" data-i18n="bName">Name</label><input id="bName">
+      <label for="bScope" data-i18n="bScope">Scope</label>
+      <select id="bScope"><option value="personal" data-i18n="scPers">Personal</option><option value="customer" data-i18n="scCust">Customer-isolated</option></select>
+      <div id="bCustWrap" hidden><label for="bCust" data-i18n="bCust">Customer (fictional)</label><input id="bCust" value="AlpenBäckerei Muster AG"></div>
+      <div class="row"><button class="b pri" id="bCreate" data-testid="create-bot" data-i18n="bCreate">Create sub-bot</button></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="bYours">Your sub-bots</h2>
+      <div class="bots" id="botList" data-testid="bot-list"></div>
+      <div id="botPane" hidden>
+        <div class="kv"><span class="badge ok" data-testid="zva">🔒 Zero Vault Access</span><span class="badge" id="botScopeBadge"></span></div>
+        <div class="chat" id="botChat" data-testid="bot-chat" style="height:200px"></div>
+        <div class="row"><input id="botIn" data-i18n-ph="askPh" placeholder="Ask something…" aria-label="Message"><button class="b pri" id="botSend" data-i18n="send">Send</button></div>
+        <div class="row" style="flex-wrap:wrap">
+          <button class="b danger" id="botVaultTry" data-testid="vault-try" data-i18n="bTry">Try to read the vault</button>
+          <button class="b" id="botPkgMd" data-testid="pkg-md" data-i18n="bPkgMd">Download isolated setup package (.md)</button>
+          <button class="b" id="botPkgJson" data-testid="pkg-json" data-i18n="bPkgJson">Download isolated setup package (.json)</button>
+        </div>
+        <pre id="botOut" data-testid="bot-out" hidden></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="tab-acc" data-testid="tab-acc">
+  <h2 data-i18n="aTitle">Swiss KMU Accounting</h2>
+  <p class="lead" data-i18n="aLead">Fictional invoices. MWST rates as in force since 2024: 8.1% standard, 2.6% reduced, 3.8% accommodation.</p>
+  <div class="kv" data-testid="compliance">
+    <span class="badge ok">CH · active pilot</span><span class="badge warn">DE · preview</span><span class="badge warn">AT · preview</span><span class="badge warn">UK · preview</span><span class="badge warn">US · preview</span>
+    <span class="badge pur" data-testid="zdr">ZDR · Zero Data Retention routing</span>
+  </div>
+  <div class="chips" id="rateChips"></div>
+  <div class="tablewrap"><table id="invT" data-testid="inv-table"><thead><tr>
+    <th data-i18n="cNo">No.</th><th data-i18n="cDate">Date</th><th data-i18n="cVendor">Vendor</th><th class="n">Net CHF</th><th class="n">MWST %</th><th class="n">MWST CHF</th><th class="n">Gross CHF</th><th data-i18n="cStatus">Status</th></tr></thead><tbody></tbody></table></div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h2 data-i18n="aSum">MWST summary</h2><div class="tablewrap"><table id="sumT" data-testid="sum-table"><thead><tr><th>%</th><th class="n">Net CHF</th><th class="n">MWST CHF</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card"><h2 data-i18n="aScan">Simulated invoice capture</h2><p class="lead" data-i18n="aScanLead">In the real platform an OCR/LLM step with Zero-Data-Retention routing extracts the fields. Here the extraction is scripted.</p><button class="b pri" id="scanBtn" data-testid="scan" data-i18n="aScanBtn">Capture sample invoice</button><div class="sub" id="scanOut" style="margin-top:8px"></div></div>
+  </div>
+</section>
+
+<footer><span data-i18n="foot">All names, amounts and records are fictional. Not tax advice. The commercial Lucy platform is proprietary.</span> · <a href="https://ee-digital.ch" rel="noopener noreferrer">ee-digital.ch</a> · <a href="https://github.com/humbabakurt" rel="noopener noreferrer">github.com/humbabakurt</a></footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+var L={
+en:{demoWord:"Interactive Demo",tagline:"Private AI assistant platform · by ee-digital",badge:"Interactive Demo · 100% Synthetic Data · Zero Backend Secrets",
+tabCockpit:"Cockpit",tabVault:"Zero-Knowledge Vault",tabBots:"Isolated Sub-Bots",tabAcc:"Swiss KMU Accounting",
+cockTitle:"Cockpit",cockLead:"A scripted assistant with synthetic answers. Nothing leaves your browser.",askPh:"Ask something…",send:"Send",
+voiceOn:"🎙 Voice mode",voiceOff:"Voice mode off (simulation, no microphone is used)",voiceLive:"Listening… (simulation, no microphone is used)",
+copy:"📋 Copy",save:"💾 Save",share:"🔗 Share",remind:"⏰ Remind",copied:"Copied",saved:"Saved",shared:"Link copied",ics:"Reminder .ics downloaded",
+chipWeek:"Summarize my week",chipSupplier:"Draft a reply to a supplier",chipDue:"What is due this month?",chipRemind:"Remind me tomorrow at 09:00",
+vTitle:"Zero-Knowledge Vault",vLead:"Real AES-256-GCM via your browser's Web Crypto API. The key is random, lives only in this tab's memory and nothing is sent anywhere.",
+vAdd:"Add a record",vLabel:"Label",vSecret:"Secret value",vAddBtn:"Encrypt & store",vGen:"Generate 22-char password",vNote:"Reveal auto-hides after 15 s. Copy clears the clipboard after 30 s.",
+vRecords:"Records",vRow:"Show encrypted D1 row",vTamper:"Flip one bit & try to decrypt",show:"Show",hide:"Hide",hidesIn:"hides in",stored:"Encrypted and stored",
+tamperFail:"Decryption REJECTED: GCM authentication failed. Tampering detected.",tamperNone:"Add a record first.",
+bTitle:"Isolated Sub-Bots",bLead:"Create purpose-built bots from templates. Every sub-bot is walled off from the vault and accounting data.",bNew:"New sub-bot",bTpl:"Template",bName:"Name",bScope:"Scope",scPers:"Personal",scCust:"Customer-isolated",bCust:"Customer (fictional)",bCreate:"Create sub-bot",bYours:"Your sub-bots",
+bTry:"Try to read the vault",bPkgMd:"Download isolated setup package (.md)",bPkgJson:"Download isolated setup package (.json)",bNone:"No sub-bots yet. Create one.",bMade:"Sub-bot created",bPkgOnlyCust:"Setup packages exist for customer-isolated bots only. Create one with scope: Customer-isolated.",bPkgDone:"Package downloaded",
+aTitle:"Swiss KMU Accounting",aLead:"Fictional invoices. MWST rates as in force since 2024: 8.1% standard, 2.6% reduced, 3.8% accommodation.",aSum:"MWST summary",aScan:"Simulated invoice capture",aScanLead:"In the real platform an OCR/LLM step with Zero-Data-Retention routing extracts the fields. Here the extraction is scripted.",aScanBtn:"Capture sample invoice",aScanned:"Extracted: vendor, date, net, MWST rate. Added as a draft.",
+cNo:"No.",cDate:"Date",cVendor:"Vendor",cStatus:"Status",all:"All",total:"Total",paid:"Paid",open:"Open",overdue:"Overdue",
+foot:"All names, amounts and records are fictional. Not tax advice. The commercial Lucy platform is proprietary."},
+de:{demoWord:"Interaktive Demo",tagline:"Private KI-Assistenten-Plattform · von ee-digital",badge:"Interaktive Demo · 100% synthetische Daten · Keine Backend-Geheimnisse",
+tabCockpit:"Cockpit",tabVault:"Zero-Knowledge-Tresor",tabBots:"Isolierte Sub-Bots",tabAcc:"Schweizer KMU-Buchhaltung",
+cockTitle:"Cockpit",cockLead:"Ein geskripteter Assistent mit synthetischen Antworten. Nichts verlässt Ihren Browser.",askPh:"Frage stellen…",send:"Senden",
+voiceOn:"🎙 Sprachmodus",voiceOff:"Sprachmodus aus (Simulation, kein Mikrofon)",voiceLive:"Hört zu… (Simulation, kein Mikrofon)",
+copy:"📋 Kopieren",save:"💾 Speichern",share:"🔗 Teilen",remind:"⏰ Erinnern",copied:"Kopiert",saved:"Gespeichert",shared:"Link kopiert",ics:".ics-Erinnerung heruntergeladen",
+chipWeek:"Meine Woche zusammenfassen",chipSupplier:"Antwort an Lieferanten entwerfen",chipDue:"Was ist diesen Monat fällig?",chipRemind:"Erinnere mich morgen um 09:00",
+vTitle:"Zero-Knowledge-Tresor",vLead:"Echtes AES-256-GCM über die Web-Crypto-API Ihres Browsers. Der Schlüssel ist zufällig, liegt nur im Speicher dieses Tabs und wird nirgends hingesendet.",
+vAdd:"Eintrag hinzufügen",vLabel:"Bezeichnung",vSecret:"Geheimer Wert",vAddBtn:"Verschlüsseln & speichern",vGen:"22-Zeichen-Passwort erzeugen",vNote:"Anzeige blendet nach 15 s aus. Kopieren leert die Zwischenablage nach 30 s.",
+vRecords:"Einträge",vRow:"Verschlüsselte D1-Zeile zeigen",vTamper:"Ein Bit kippen & entschlüsseln",show:"Anzeigen",hide:"Verbergen",hidesIn:"verbirgt in",stored:"Verschlüsselt und gespeichert",
+tamperFail:"Entschlüsselung ABGELEHNT: GCM-Authentifizierung fehlgeschlagen. Manipulation erkannt.",tamperNone:"Zuerst einen Eintrag hinzufügen.",
+bTitle:"Isolierte Sub-Bots",bLead:"Erstellen Sie zweckgebundene Bots aus Vorlagen. Jeder Sub-Bot ist vom Tresor und von Buchhaltungsdaten getrennt.",bNew:"Neuer Sub-Bot",bTpl:"Vorlage",bName:"Name",bScope:"Geltungsbereich",scPers:"Persönlich",scCust:"Kunden-isoliert",bCust:"Kunde (fiktiv)",bCreate:"Sub-Bot erstellen",bYours:"Ihre Sub-Bots",
+bTry:"Tresor lesen versuchen",bPkgMd:"Isoliertes Setup-Paket laden (.md)",bPkgJson:"Isoliertes Setup-Paket laden (.json)",bNone:"Noch keine Sub-Bots. Erstellen Sie einen.",bMade:"Sub-Bot erstellt",bPkgOnlyCust:"Setup-Pakete gibt es nur für kunden-isolierte Bots. Wählen Sie Geltungsbereich: Kunden-isoliert.",bPkgDone:"Paket heruntergeladen",
+aTitle:"Schweizer KMU-Buchhaltung",aLead:"Fiktive Rechnungen. MWST-Sätze seit 2024: 8.1% Normal-, 2.6% reduzierter, 3.8% Beherbergungssatz.",aSum:"MWST-Übersicht",aScan:"Simulierte Rechnungserfassung",aScanLead:"In der echten Plattform extrahiert ein OCR/LLM-Schritt mit Zero-Data-Retention-Routing die Felder. Hier ist die Extraktion geskriptet.",aScanBtn:"Beispielrechnung erfassen",aScanned:"Extrahiert: Lieferant, Datum, Netto, MWST-Satz. Als Entwurf hinzugefügt.",
+cNo:"Nr.",cDate:"Datum",cVendor:"Lieferant",cStatus:"Status",all:"Alle",total:"Total",paid:"Bezahlt",open:"Offen",overdue:"Überfällig",
+foot:"Alle Namen, Beträge und Einträge sind fiktiv. Keine Steuerberatung. Die kommerzielle Lucy-Plattform ist proprietär."},
+tr:{demoWord:"Etkileşimli Demo",tagline:"Özel yapay zekâ asistan platformu · ee-digital",badge:"Etkileşimli Demo · %100 Sentetik Veri · Sıfır Arka Uç Sırrı",
+tabCockpit:"Kokpit",tabVault:"Sıfır Bilgi Kasası",tabBots:"İzole Alt Botlar",tabAcc:"İsviçre KMU Muhasebe",
+cockTitle:"Kokpit",cockLead:"Sentetik yanıtlar veren senaryolu bir asistan. Hiçbir şey tarayıcınızdan çıkmaz.",askPh:"Bir şey sor…",send:"Gönder",
+voiceOn:"🎙 Sesli mod",voiceOff:"Sesli mod kapalı (simülasyon, mikrofon kullanılmaz)",voiceLive:"Dinliyor… (simülasyon, mikrofon kullanılmaz)",
+copy:"📋 Kopyala",save:"💾 Kaydet",share:"🔗 Paylaş",remind:"⏰ Hatırlat",copied:"Kopyalandı",saved:"Kaydedildi",shared:"Bağlantı kopyalandı",ics:".ics hatırlatıcı indirildi",
+chipWeek:"Haftamı özetle",chipSupplier:"Tedarikçiye yanıt taslağı yaz",chipDue:"Bu ay neler vadeli?",chipRemind:"Yarın 09:00'da hatırlat",
+vTitle:"Sıfır Bilgi Kasası",vLead:"Tarayıcınızın Web Crypto API'siyle gerçek AES-256-GCM. Anahtar rastgeledir, yalnızca bu sekmenin belleğinde durur ve hiçbir yere gönderilmez.",
+vAdd:"Kayıt ekle",vLabel:"Etiket",vSecret:"Gizli değer",vAddBtn:"Şifrele ve sakla",vGen:"22 karakterli parola üret",vNote:"Gösterim 15 sn sonra kapanır. Kopyalama 30 sn sonra panoyu temizler.",
+vRecords:"Kayıtlar",vRow:"Şifreli D1 satırını göster",vTamper:"Bir biti çevir ve çözmeyi dene",show:"Göster",hide:"Gizle",hidesIn:"gizlenmesine",stored:"Şifrelendi ve saklandı",
+tamperFail:"Çözme REDDEDİLDİ: GCM kimlik doğrulaması başarısız. Müdahale tespit edildi.",tamperNone:"Önce bir kayıt ekleyin.",
+bTitle:"İzole Alt Botlar",bLead:"Şablonlardan amaca özel botlar oluşturun. Her alt bot kasadan ve muhasebe verisinden yalıtılmıştır.",bNew:"Yeni alt bot",bTpl:"Şablon",bName:"Ad",bScope:"Kapsam",scPers:"Kişisel",scCust:"Müşteriye izole",bCust:"Müşteri (kurgusal)",bCreate:"Alt bot oluştur",bYours:"Alt botlarınız",
+bTry:"Kasayı okumayı dene",bPkgMd:"İzole kurulum paketini indir (.md)",bPkgJson:"İzole kurulum paketini indir (.json)",bNone:"Henüz alt bot yok. Bir tane oluşturun.",bMade:"Alt bot oluşturuldu",bPkgOnlyCust:"Kurulum paketi yalnız müşteriye izole botlar için vardır. Kapsam: Müşteriye izole ile oluşturun.",bPkgDone:"Paket indirildi",
+aTitle:"İsviçre KMU Muhasebe",aLead:"Kurgusal faturalar. 2024'ten beri geçerli MWST oranları: %8,1 normal, %2,6 indirimli, %3,8 konaklama.",aSum:"MWST özeti",aScan:"Simüle fatura yakalama",aScanLead:"Gerçek platformda Sıfır Veri Saklama yönlendirmeli bir OCR/LLM adımı alanları çıkarır. Burada çıkarım senaryoludur.",aScanBtn:"Örnek faturayı yakala",aScanned:"Çıkarıldı: satıcı, tarih, net, MWST oranı. Taslak olarak eklendi.",
+cNo:"No.",cDate:"Tarih",cVendor:"Satıcı",cStatus:"Durum",all:"Tümü",total:"Toplam",paid:"Ödendi",open:"Açık",overdue:"Gecikmiş",
+foot:"Tüm adlar, tutarlar ve kayıtlar kurgusaldır. Vergi danışmanlığı değildir. Ticari Lucy platformu tescillidir."}
+};
+var lang=(navigator.language||"en").slice(0,2);if(!L[lang])lang="en";
+function t(k){return (L[lang]&&L[lang][k])||L.en[k]||k}
+function toast(m){var x=$("#toast");x.textContent=m;x.className="toast on";clearTimeout(toast._t);toast._t=setTimeout(function(){x.className="toast"},2200)}
+
+var R={
+en:{week:"Your week (synthetic): 3 meetings, 2 supplier invoices received, 1 deadline on Friday. Biggest open item: the quarterly MWST return draft. Suggested next step: review invoices 2026-002 and 2026-005.",
+supplier:"Draft:\nGrüezi Frau Muster,\nthank you for your offer. We accept the terms for delivery in week 3. Please send the invoice with the correct MWST rate.\nBest regards,\nDemo User",
+due:"Due this month (synthetic): MWST return draft (Fri), 2 open supplier invoices (CHF 3'530.00 incl. MWST), 1 insurance renewal notice.",
+remind:"Done. I created a reminder for tomorrow at 09:00. Use the ⏰ button to download the .ics file.",
+vat:"Swiss MWST rates since 2024: 8.1% standard, 2.6% reduced (food, books), 3.8% accommodation. Open the Accounting tab to see them applied.",
+hi:"Hello! I am a scripted demo assistant. Try one of the chips above.",
+other:"This demo answers a few scripted prompts only. Try: week, supplier, due, remind or MWST."},
+de:{week:"Ihre Woche (synthetisch): 3 Termine, 2 Lieferantenrechnungen erhalten, 1 Frist am Freitag. Grösster offener Punkt: Entwurf der quartalsweisen MWST-Abrechnung. Nächster Schritt: Rechnungen 2026-002 und 2026-005 prüfen.",
+supplier:"Entwurf:\nGrüezi Frau Muster,\nvielen Dank für Ihr Angebot. Wir akzeptieren die Bedingungen für die Lieferung in Woche 3. Bitte senden Sie die Rechnung mit dem korrekten MWST-Satz.\nFreundliche Grüsse\nDemo User",
+due:"Diesen Monat fällig (synthetisch): Entwurf MWST-Abrechnung (Fr), 2 offene Lieferantenrechnungen (CHF 3'530.00 inkl. MWST), 1 Versicherungsverlängerung.",
+remind:"Erledigt. Erinnerung für morgen um 09:00 erstellt. Mit dem ⏰-Knopf laden Sie die .ics-Datei herunter.",
+vat:"Schweizer MWST-Sätze seit 2024: 8.1% Normal, 2.6% reduziert (Lebensmittel, Bücher), 3.8% Beherbergung. Im Tab Buchhaltung sehen Sie die Anwendung.",
+hi:"Hallo! Ich bin ein geskripteter Demo-Assistent. Probieren Sie einen der Chips oben.",
+other:"Diese Demo beantwortet nur einige geskriptete Fragen. Versuchen Sie: Woche, Lieferant, fällig, erinnern oder MWST."},
+tr:{week:"Haftanız (sentetik): 3 toplantı, 2 tedarikçi faturası alındı, Cuma günü 1 son tarih. En büyük açık iş: üç aylık MWST beyan taslağı. Sonraki adım: 2026-002 ve 2026-005 numaralı faturaları gözden geçirin.",
+supplier:"Taslak:\nSayın Muster,\nteklifiniz için teşekkürler. 3. haftada teslimat koşullarını kabul ediyoruz. Lütfen faturayı doğru MWST oranıyla gönderin.\nSaygılarımla,\nDemo Kullanıcı",
+due:"Bu ay vadesi gelenler (sentetik): MWST beyan taslağı (Cuma), 2 açık tedarikçi faturası (KDV dahil CHF 3'530.00), 1 sigorta yenileme bildirimi.",
+remind:"Tamam. Yarın 09:00 için hatırlatıcı oluşturdum. .ics dosyasını ⏰ düğmesiyle indirin.",
+vat:"2024'ten beri İsviçre MWST oranları: %8,1 normal, %2,6 indirimli (gıda, kitap), %3,8 konaklama. Uygulamasını Muhasebe sekmesinde görün.",
+hi:"Merhaba! Ben senaryolu bir demo asistanım. Yukarıdaki çiplerden birini deneyin.",
+other:"Bu demo yalnızca birkaç senaryolu soruyu yanıtlar. Deneyin: hafta, tedarikçi, vade, hatırlat veya MWST."}
+};
+function intent(q){q=q.toLowerCase();
+ if(/week|woche|hafta/.test(q))return"week";
+ if(/supplier|lieferant|tedarik/.test(q))return"supplier";
+ if(/due|fällig|faellig|vade/.test(q))return"due";
+ if(/remind|erinner|hatırlat|hatirlat/.test(q))return"remind";
+ if(/vat|mwst|kdv/.test(q))return"vat";
+ if(/^(hi|hello|hallo|merhaba|grüezi)/.test(q))return"hi";
+ return"other"}
+var saved=[];
+function downloadBlob(name,type,content){var b=new Blob([content],{type:type});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500)}
+function copyText(s){if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(s)}return new Promise(function(res,rej){try{var ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();res()}catch(e){rej(e)}})}
+function pad(n){return String(n).padStart(2,"0")}
+function icsFor(text){var d=new Date();d.setDate(d.getDate()+1);
+ var ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T090000";
+ var esc=text.replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;").slice(0,300);
+ return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Lucy Showcase Demo//EN","BEGIN:VEVENT","UID:demo-"+Date.now()+"@lucy-showcase.invalid","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART:"+ds,"SUMMARY:Lucy demo reminder","DESCRIPTION:"+esc,"END:VEVENT","END:VCALENDAR"].join("\r\n")}
+function addMsg(box,cls,text,withActs){var m=el("div","msg "+cls);m.appendChild(el("div",null,text));
+ if(withActs){var a=el("div","acts");
+  ["copy","save","share","remind"].forEach(function(k){var b=el("button","b",t(k));b.dataset.act=k;b.dataset.i18nAct=k;
+   b.addEventListener("click",function(){act(k,text)});a.appendChild(b)});m.appendChild(a)}
+ box.appendChild(m);box.scrollTop=box.scrollHeight;return m}
+function act(k,text){
+ if(k==="copy"){copyText(text).then(function(){toast(t("copied"))},function(){toast(t("copied"))})}
+ else if(k==="save"){saved.push(text);toast(t("saved")+" ("+saved.length+")")}
+ else if(k==="share"){var url="https://humbabakurt.github.io/lucy-showcase/#demo";
+  if(navigator.share){navigator.share({title:"Lucy demo",text:text.slice(0,200),url:url}).catch(function(){})}else{copyText(url).then(function(){toast(t("shared"))},function(){toast(t("shared"))})}}
+ else if(k==="remind"){downloadBlob("lucy-reminder.ics","text/calendar;charset=utf-8",icsFor(text));toast(t("ics"))}}
+function ask(q){q=q.trim();if(!q)return;var chat=$("#chat");addMsg(chat,"u",q,false);
+ setTimeout(function(){var k=intent(q);addMsg(chat,"a",R[lang][k],true)},250)}
+function renderChips(){var c=$("#chips");c.textContent="";[["chipWeek","week"],["chipSupplier","supplier"],["chipDue","due"],["chipRemind","remind"]].forEach(function(p){var b=el("button","chip",t(p[0]));b.dataset.testid="chip-"+p[1];b.addEventListener("click",function(){ask(t(p[0]))});c.appendChild(b)})}
+$("#chatSend").addEventListener("click",function(){var i=$("#chatIn");ask(i.value);i.value=""});
+$("#chatIn").addEventListener("keydown",function(e){if(e.key==="Enter"){ask(this.value);this.value=""}});
+(function(){var w=$("#wave");for(var i=0;i<28;i++)w.appendChild(document.createElement("i"))})();
+$("#voiceBtn").addEventListener("click",function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",String(on));$("#voice").classList.toggle("listening",on);$("#voiceTxt").textContent=on?t("voiceLive"):t("voiceOff")});
+
+var te=new TextEncoder(),td=new TextDecoder();
+function b64(u8){var s="";for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s)}
+function unb64(s){var r=atob(s),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
+var RAW=crypto.getRandomValues(new Uint8Array(32)),KEYP=null;
+function getKey(){if(!KEYP){KEYP=crypto.subtle.importKey("raw",RAW,"HKDF",false,["deriveKey"]).then(function(b){return crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:new Uint8Array(32),info:te.encode("lucy-showcase-demo/v1")},b,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}return KEYP}
+async function enc(plain,aad){var k=await getKey(),iv=crypto.getRandomValues(new Uint8Array(12));var ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv,additionalData:te.encode(aad)},k,te.encode(plain)));return "v1:"+b64(iv)+":"+b64(ct)}
+async function dec(p,aad){var s=p.split(":");var k=await getKey();return td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(s[1]),additionalData:te.encode(aad)},k,unb64(s[2])))}
+var ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_=+?";
+function genPw(len){len=len||22;var n=ALPHA.length,lim=256-(256%n),out="",buf=new Uint8Array(64);while(out.length<len){crypto.getRandomValues(buf);for(var i=0;i<buf.length&&out.length<len;i++){if(buf[i]<lim)out+=ALPHA[buf[i]%n]}}return out}
+var recs=[],timers={};
+async function addRec(label,secret){var id=crypto.randomUUID();var payload=await enc(secret,"demo-tenant:"+id);recs.push({id:id,label:label,payload:payload,shown:false});renderRecs();return id}
+function renderRecs(){var box=$("#vList");box.textContent="";recs.forEach(function(r){clearInterval(timers[r.id]);r.shown=false});recs.forEach(function(r){var row=el("div","rec");row.dataset.id=r.id;
+ var left=el("div");left.appendChild(el("div",null,r.label));var v=el("div","val","••••••••");v.dataset.testid="val";left.appendChild(v);row.appendChild(left);
+ var btns=el("div","acts");var sb=el("button","b",t("show"));sb.dataset.testid="reveal";btns.appendChild(sb);
+ var cb=el("button","b",t("copy"));cb.dataset.testid="copyrec";btns.appendChild(cb);
+ sb.addEventListener("click",function(){reveal(r,v,sb)});
+ cb.addEventListener("click",async function(){try{var pl=await dec(r.payload,"demo-tenant:"+r.id);await copyText(pl);toast(t("copied"));clearTimeout(timers.c);timers.c=setTimeout(function(){try{navigator.clipboard.writeText("")}catch(e){}},30000)}catch(e){toast("error")}});
+ row.appendChild(btns);box.appendChild(row)})}
+async function reveal(r,v,btn){if(r.shown){hideRec(r,v,btn);return}
+ var pl=await dec(r.payload,"demo-tenant:"+r.id);r.shown=true;btn.textContent=t("hide");var left=15;v.textContent=pl+"  ("+t("hidesIn")+" "+left+"s)";
+ clearInterval(timers[r.id]);timers[r.id]=setInterval(function(){left--;if(left<=0){hideRec(r,v,btn)}else{v.textContent=pl+"  ("+t("hidesIn")+" "+left+"s)"}},1000)}
+function hideRec(r,v,btn){clearInterval(timers[r.id]);r.shown=false;v.textContent="••••••••";btn.textContent=t("show")}
+$("#vAddBtn").addEventListener("click",async function(){var l=$("#vLabel").value.trim()||"Untitled",s=$("#vSecret").value;if(!s)return;await addRec(l,s);toast(t("stored"));$("#vSecret").value=""});
+$("#vGenBtn").addEventListener("click",function(){var p=genPw(22);$("#vGenOut").textContent=p;$("#vSecret").value=p});
+$("#vRowBtn").addEventListener("click",function(){var o=$("#vRowOut");var rows=recs.map(function(r){return {id:r.id,tenant:"demo-tenant",label_plain:r.label,payload:r.payload}});o.textContent=JSON.stringify(rows,null,2);o.hidden=false});
+$("#vTamperBtn").addEventListener("click",async function(){var o=$("#vTamperOut");o.className="sub";if(!recs.length){o.textContent=t("tamperNone");return}
+ var r=recs[recs.length-1],p=r.payload.split(":"),ct=unb64(p[2]);ct[0]^=1;var bad="v1:"+p[1]+":"+b64(ct);
+ try{await dec(bad,"demo-tenant:"+r.id);o.textContent="UNEXPECTED: decrypted";o.className="sub err"}catch(e){o.textContent=t("tamperFail");o.className="sub err"}});
+
+var TPL=[
+ {id:"support",name:{en:"Customer FAQ Bot",de:"Kunden-FAQ-Bot",tr:"Müşteri SSS Botu"},r:{en:"Opening hours: Mon–Fri 08:00–17:00 (fictional). I can answer FAQs but I cannot see internal data.",de:"Öffnungszeiten: Mo–Fr 08:00–17:00 (fiktiv). Ich beantworte FAQs, sehe aber keine internen Daten.",tr:"Çalışma saatleri: Pzt–Cum 08:00–17:00 (kurgusal). SSS yanıtlarım, ancak iç verileri göremem."}},
+ {id:"orders",name:{en:"Order Assistant",de:"Bestell-Assistent",tr:"Sipariş Asistanı"},r:{en:"Order noted (synthetic): 12 sourdough loaves for Friday 07:30. Confirmation sent to the demo customer.",de:"Bestellung notiert (synthetisch): 12 Sauerteigbrote für Freitag 07:30. Bestätigung an Demo-Kunden gesendet.",tr:"Sipariş alındı (sentetik): Cuma 07:30 için 12 ekşi maya ekmeği. Demo müşteriye onay gönderildi."}},
+ {id:"invoice",name:{en:"Invoice Clerk",de:"Rechnungs-Sachbearbeiter",tr:"Fatura Memuru"},r:{en:"Draft invoice created (synthetic): CHF 1'000.00 net, 8.1% MWST = CHF 81.00, gross CHF 1'081.00.",de:"Rechnungsentwurf erstellt (synthetisch): CHF 1'000.00 netto, 8.1% MWST = CHF 81.00, brutto CHF 1'081.00.",tr:"Taslak fatura oluşturuldu (sentetik): net CHF 1'000.00, %8,1 MWST = CHF 81.00, brüt CHF 1'081.00."}},
+ {id:"notes",name:{en:"Meeting Notes Bot",de:"Protokoll-Bot",tr:"Toplantı Notu Botu"},r:{en:"Summary (synthetic): 3 decisions, 2 action items, next meeting in two weeks.",de:"Zusammenfassung (synthetisch): 3 Entscheide, 2 Aufgaben, nächstes Treffen in zwei Wochen.",tr:"Özet (sentetik): 3 karar, 2 görev, sonraki toplantı iki hafta sonra."}},
+ {id:"research",name:{en:"Research Helper",de:"Recherche-Helfer",tr:"Araştırma Yardımcısı"},r:{en:"Findings (synthetic): 3 sources compared, 1 conflict flagged for your review.",de:"Ergebnisse (synthetisch): 3 Quellen verglichen, 1 Widerspruch zur Prüfung markiert.",tr:"Bulgular (sentetik): 3 kaynak karşılaştırıldı, 1 çelişki incelemeniz için işaretlendi."}}
+];
+var bots=[],cur=null;
+function tplName(tp){return tp.name[lang]||tp.name.en}
+function slug(s){return s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"customer"}
+function renderTpl(){var s=$("#bTpl"),v=s.value;s.textContent="";TPL.forEach(function(tp){var o=el("option",null,tplName(tp));o.value=tp.id;s.appendChild(o)});if(v)s.value=v}
+function renderBots(){var b=$("#botList");b.textContent="";if(!bots.length){b.appendChild(el("span","sub",t("bNone")))}
+ bots.forEach(function(x){var e=el("button","bot",x.name+(x.scope==="customer"?" · "+x.customer:""));e.dataset.testid="bot-item";e.setAttribute("aria-pressed",String(cur===x));e.addEventListener("click",function(){cur=x;renderBots();showBot()});b.appendChild(e)});
+ $("#botPane").hidden=!cur}
+function showBot(){if(!cur)return;$("#botPane").hidden=false;$("#botScopeBadge").textContent=cur.scope==="customer"?t("scCust")+": "+cur.customer:t("scPers");$("#botChat").textContent="";$("#botOut").hidden=true}
+$("#bScope").addEventListener("change",function(){$("#bCustWrap").hidden=this.value!=="customer"});
+$("#bCreate").addEventListener("click",function(){var tp=TPL.filter(function(x){return x.id===$("#bTpl").value})[0];var nm=$("#bName").value.trim()||tplName(tp);
+ var x={tpl:tp,name:nm,scope:$("#bScope").value,customer:$("#bCust").value.trim()||"AlpenBäckerei Muster AG"};bots.push(x);cur=x;renderBots();showBot();toast(t("bMade"))});
+function botAsk(){var q=$("#botIn").value.trim();if(!q||!cur)return;$("#botIn").value="";var c=$("#botChat");addMsg(c,"u",q,false);
+ var low=q.toLowerCase();
+ setTimeout(function(){var txt=/vault|kasa|tresor|password|passwort|şifre|sifre/.test(low)?"🔒 403 · "+({en:"I have no access to the vault.",de:"Ich habe keinen Zugriff auf den Tresor.",tr:"Kasaya erişimim yok."})[lang]:cur.tpl.r[lang];addMsg(c,"a",txt,true)},250)}
+$("#botSend").addEventListener("click",botAsk);$("#botIn").addEventListener("keydown",function(e){if(e.key==="Enter")botAsk()});
+$("#botVaultTry").addEventListener("click",function(){if(!cur)return;var o=$("#botOut");o.textContent="GET /api/vault/records  (caller: sub-bot \""+cur.name+"\")\n\nHTTP 403\n"+JSON.stringify({error:"module 'vault' is not available to sub-bots",records_returned:0},null,2);o.hidden=false});
+function pkg(){var cust=cur.customer,sl=slug(cust);return {customer:cust,note:"Synthetic example package. All values are placeholders.",
+ resources:{worker:sl+"-bot",d1_database:sl+"-db",r2_bucket:sl+"-files"},
+ bot:{template:cur.tpl.id,name:cur.name},
+ modules:{chat:true,vault:false,accounting:false,admin_panel:false},
+ access:{provider:"Cloudflare Access",policy:"allow: customer-admin@example.com"},
+ secrets_to_set_yourself:["OPENROUTER_API_KEY"],
+ checklist:["Create D1 database, R2 bucket and Worker with the names above","Apply schema.sql to the new D1 database","Set the secret with: wrangler secret put OPENROUTER_API_KEY","Add the Access policy and verify the unauthenticated request is redirected","Run the isolation test: vault and accounting endpoints must return 403"]}}
+var BTK="\u0060";
+function pkgMd(p){return "# Isolated setup package: "+p.customer+"\n\n_"+p.note+"_\n\n## Resources\n- Worker: "+BTK+p.resources.worker+BTK+"\n- D1: "+BTK+p.resources.d1_database+BTK+"\n- R2: "+BTK+p.resources.r2_bucket+BTK+"\n\n## Modules\n- chat: on\n- vault: **off**\n- accounting: **off**\n- admin panel: **off**\n\n## Access\n"+p.access.provider+": "+p.access.policy+"\n\n## Secrets (you set these yourself)\n"+p.secrets_to_set_yourself.map(function(s){return "- "+BTK+s+BTK}).join("\n")+"\n\n## Checklist\n"+p.checklist.map(function(s){return "- [ ] "+s}).join("\n")+"\n"}
+function dlPkg(kind){if(!cur)return;if(cur.scope!=="customer"){toast(t("bPkgOnlyCust"));var o=$("#botOut");o.textContent=t("bPkgOnlyCust");o.hidden=false;return}
+ var p=pkg(),sl=slug(cur.customer);if(kind==="md")downloadBlob(sl+"-setup.md","text/markdown;charset=utf-8",pkgMd(p));else downloadBlob(sl+"-setup.json","application/json",JSON.stringify(p,null,2));toast(t("bPkgDone"))}
+$("#botPkgMd").addEventListener("click",function(){dlPkg("md")});$("#botPkgJson").addEventListener("click",function(){dlPkg("json")});
+
+var INV=[
+ {no:"2026-001",d:"2026-01-12",v:"AlpenBäckerei Muster AG",net:1840.00,r:2.6,s:"paid"},
+ {no:"2026-002",d:"2026-02-03",v:"Seeblick Treuhand Beispiel GmbH",net:2400.00,r:8.1,s:"open"},
+ {no:"2026-003",d:"2026-02-19",v:"Muster Fachbuch AG",net:312.50,r:2.6,s:"paid"},
+ {no:"2026-004",d:"2026-03-07",v:"Hotel Alpenruh Beispiel AG",net:1260.00,r:3.8,s:"paid"},
+ {no:"2026-005",d:"2026-03-21",v:"Digital Muster GmbH",net:590.00,r:8.1,s:"open"},
+ {no:"2026-006",d:"2026-04-02",v:"Muster Transport AG",net:975.40,r:8.1,s:"overdue"},
+ {no:"2026-007",d:"2026-04-15",v:"Hotel Bergblick Beispiel AG",net:840.00,r:3.8,s:"paid"},
+ {no:"2026-008",d:"2026-05-04",v:"Beispiel Energie AG",net:1130.25,r:8.1,s:"paid"}
+];
+var rateF="all";
+function r2(x){return Math.round((x+Number.EPSILON)*100)/100}
+function fmt(n){var s=n.toFixed(2),p=s.split("."),i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,"'");return i+"."+p[1]}
+function renderAcc(){
+ var rc=$("#rateChips");rc.textContent="";["all",8.1,2.6,3.8].forEach(function(r){var b=el("button","chip",r==="all"?t("all"):r.toFixed(1)+"%");b.dataset.rate=String(r);if(String(r)===rateF)b.style.borderColor="var(--pur)";b.addEventListener("click",function(){rateF=String(r);renderAcc()});rc.appendChild(b)});
+ var rows=INV.filter(function(i){return rateF==="all"||String(i.r)===rateF});
+ var tb=$("#invT tbody");tb.textContent="";var sum={};
+ rows.forEach(function(i){var vat=r2(i.net*i.r/100),gross=r2(i.net+vat);var tr=el("tr");
+  [i.no,i.d,i.v].forEach(function(x){tr.appendChild(el("td",null,x))});
+  [fmt(i.net),i.r.toFixed(1),fmt(vat),fmt(gross)].forEach(function(x){tr.appendChild(el("td","n",x))});
+  var st=el("td");var sp=el("span","badge "+(i.s==="paid"?"ok":i.s==="open"?"warn":""),t(i.s));if(i.s==="overdue"){sp.style.borderColor="#7f1d1d";sp.style.color="var(--bad)"}st.appendChild(sp);tr.appendChild(st);tb.appendChild(tr);
+  var k=i.r.toFixed(1);sum[k]=sum[k]||{net:0,vat:0};sum[k].net=r2(sum[k].net+i.net);sum[k].vat=r2(sum[k].vat+vat)});
+ var sb=$("#sumT tbody");sb.textContent="";var tn=0,tv=0;
+ ["8.1","2.6","3.8"].forEach(function(k){if(!sum[k])return;var tr=el("tr");tr.dataset.rate=k;tr.appendChild(el("td",null,k));tr.appendChild(el("td","n",fmt(sum[k].net)));tr.appendChild(el("td","n",fmt(sum[k].vat)));sb.appendChild(tr);tn=r2(tn+sum[k].net);tv=r2(tv+sum[k].vat)});
+ var tr=el("tr");tr.dataset.testid="sum-total";tr.style.fontWeight="700";tr.appendChild(el("td",null,t("total")));tr.appendChild(el("td","n",fmt(tn)));tr.appendChild(el("td","n",fmt(tv)));sb.appendChild(tr)}
+$("#scanBtn").addEventListener("click",function(){var o=$("#scanOut");o.textContent="…";setTimeout(function(){INV.push({no:"2026-00"+(INV.length+1),d:"2026-05-18",v:"Muster Büromaterial AG",net:215.90,r:8.1,s:"open"});o.textContent=t("aScanned");renderAcc()},500)});
+
+$$("nav button").forEach(function(b){b.addEventListener("click",function(){$$("nav button").forEach(function(x){x.setAttribute("aria-selected",String(x===b))});$$("section.tab").forEach(function(s){s.classList.toggle("on",s.id==="tab-"+b.dataset.tab)})})});
+function applyLang(){document.documentElement.lang=lang;
+ $$("[data-i18n]").forEach(function(e){e.textContent=t(e.dataset.i18n)});$$("[data-i18n-ph]").forEach(function(e){e.placeholder=t(e.dataset.i18nPh)});
+ $$(".lang button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.lang===lang))});
+ $$("button[data-i18n-act]").forEach(function(b){b.textContent=t(b.dataset.i18nAct)});
+ if(!$("#voice").classList.contains("listening"))$("#voiceTxt").textContent=t("voiceOff");
+ renderChips();renderTpl();renderBots();if(cur)showBot();renderRecs();renderAcc()}
+$$(".lang button").forEach(function(b){b.addEventListener("click",function(){lang=b.dataset.lang;applyLang()})});
+
+applyLang();
+addMsg($("#chat"),"a",R[lang].hi,true);
+addRec("Demo Wi-Fi password","Synthetic-Demo-Secret-123").then(function(){window.__ready=true});
+</script>
+</body>
+</html>
