@@ -75,6 +75,31 @@ footer a{color:#c4a1ff}
 .bot{cursor:pointer;border:1px solid var(--line);background:#0e0817;color:var(--tx);font:inherit;border-radius:8px;padding:6px 10px;font-size:12px}
 .bot[aria-pressed=true]{border-color:var(--pur);background:#24143f}
 .kv{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+
+.nb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid #1f6f55;background:#06180f;color:var(--ok);border-radius:10px;padding:8px 12px;font-size:12px;margin:0 0 12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:12px}
+.sm{font-size:12px;color:var(--mut)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;border:1px solid var(--line)}
+.pill.g{border-color:#1f6f55;color:var(--ok)}.pill.y{border-color:#7a5b12;color:var(--warn)}.pill.r{border-color:#7f1d1d;color:var(--bad)}.pill.n{color:var(--mut)}.pill.p{border-color:#5b34a8;color:#c4a1ff}
+.sl{display:grid;grid-template-columns:70px repeat(5,1fr);gap:4px;font-size:11px}
+.sl .h{color:var(--mut);text-align:center;padding:2px}
+.sl .t{color:var(--mut);padding:6px 2px}
+.sl button{font:inherit;font-size:11px;border-radius:6px;padding:5px 2px;border:1px solid var(--line);cursor:pointer;background:#0e0817;color:var(--ok)}
+.sl button.busy{background:#2a1450;color:#c4a1ff;cursor:default}
+.sl button.mine{background:#14301f;border-color:#1f6f55;color:var(--ok)}
+.sl button.sug{outline:2px solid var(--warn)}
+.cams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cam{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b0612}
+.cam .v{height:110px;position:relative;background:linear-gradient(90deg,#b91c1c 0 14%,#15803d 14% 28%,#ca8a04 28% 42%,#1d4ed8 42% 57%,#a21caf 57% 71%,#0e7490 71% 85%,#475569 85%);filter:saturate(.55) brightness(.7)}
+.cam .v.live{filter:none;outline:2px solid var(--bad)}
+.cam .v i{position:absolute;left:6px;top:4px;font:600 10px ui-monospace,Menlo,monospace;color:#fff;background:#000a;padding:1px 5px;border-radius:4px;font-style:normal}
+.cam .v b{position:absolute;right:6px;bottom:4px;font:600 10px system-ui;color:#fff;background:#000a;padding:1px 5px;border-radius:4px}
+.cam .c{padding:8px;font-size:12px}
+.dev{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:6px;font-size:13px}
+.score{display:inline-block;height:6px;border-radius:3px;background:var(--pur);vertical-align:middle;margin-right:6px}
+.mini{height:auto;max-height:220px;min-height:60px}
+ul.cl{margin:6px 0 0;padding-left:18px;font-size:13px}ul.cl li{margin:3px 0}
+@media(max-width:640px){#byOut .tablewrap{overflow:visible}#byOut table,#byOut tbody,#byOut tr,#byOut td{display:block;width:100%}#byOut tr:first-child{display:none}#byOut tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:var(--p2)}#byOut td{border:0;display:flex;justify-content:space-between;gap:10px;text-align:right;padding:3px 0}#byOut td::before{content:attr(data-l);color:var(--mut);text-align:left;flex:none}#byOut td:first-child{display:block;text-align:left;font-weight:600}#byOut td:first-child::before{content:none}}
 </style>
 </head>
 <body>
@@ -94,6 +119,11 @@ footer a{color:#c4a1ff}
   <button role="tab" data-tab="vault" aria-selected="false" data-i18n="tabVault">Zero-Knowledge Vault</button>
   <button role="tab" data-tab="bots" aria-selected="false" data-i18n="tabBots">Isolated Sub-Bots</button>
   <button role="tab" data-tab="acc" aria-selected="false" data-i18n="tabAcc">Swiss KMU Accounting</button>
+  <button role="tab" data-tab="new" aria-selected="false" data-i18n="tabNew">✨ What's new</button>
+  <button role="tab" data-tab="appt" aria-selected="false" data-i18n="tabAppt">📅 Appointments</button>
+  <button role="tab" data-tab="buy" aria-selected="false" data-i18n="tabBuy">🛒 Purchase research</button>
+  <button role="tab" data-tab="sect" aria-selected="false" data-i18n="tabSect">🏷️ Sector adaptation</button>
+  <button role="tab" data-tab="cam" aria-selected="false" data-i18n="tabCam">📹 Cameras & smart</button>
 </nav>
 
 <section class="tab on" id="tab-cockpit" data-testid="tab-cockpit">
@@ -179,6 +209,68 @@ footer a{color:#c4a1ff}
     <div class="card"><h2 data-i18n="aSum">MWST summary</h2><div class="tablewrap"><table id="sumT" data-testid="sum-table"><thead><tr><th>%</th><th class="n">Net CHF</th><th class="n">MWST CHF</th></tr></thead><tbody></tbody></table></div></div>
     <div class="card"><h2 data-i18n="aScan">Simulated invoice capture</h2><p class="lead" data-i18n="aScanLead">In the real platform an OCR/LLM step with Zero-Data-Retention routing extracts the fields. Here the extraction is scripted.</p><button class="b pri" id="scanBtn" data-testid="scan" data-i18n="aScanBtn">Capture sample invoice</button><div class="sub" id="scanOut" style="margin-top:8px"></div></div>
   </div>
+</section>
+
+
+<section class="tab" id="tab-new" data-testid="tab-new">
+  <h2 data-i18n="nwTitle">What's new</h2>
+  <div class="nb" data-testid="new-banner"><span class="pill g" data-i18n="pillNew">v9</span><span data-i18n="nBanner"></span></div>
+  <div class="g2">
+    <div class="card"><h2 data-i18n="nwChoiceH"></h2><p class="lead" data-i18n="nwChoiceLead"></p><div class="chat mini" id="nwChat" data-testid="choice-chat"></div><div class="acts" id="nwOpts"></div></div>
+    <div class="card"><h2 data-i18n="nwLiveH"></h2><p class="lead" data-i18n="nwLiveLead"></p><label for="nwSel" data-i18n="nwLast"></label><select id="nwSel" data-testid="live-sel"><option value="20"></option><option value="180"></option><option value="540"></option><option value="-1"></option></select><div style="margin-top:10px"><span class="pill" id="nwBadge" data-testid="live-badge"></span></div></div>
+    <div class="card"><h2 data-i18n="nwSecH"></h2><ul class="cl"><li data-i18n="nwSec1"></li><li data-i18n="nwSec2"></li><li data-i18n="nwSec3"></li></ul></div>
+    <div class="card"><h2 data-i18n="nwRoadH"></h2><div id="nwRoad" data-testid="roadmap"></div></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-appt" data-testid="tab-appt">
+  <h2 data-i18n="apTitle"></h2>
+  <div class="nb"><span class="pill g" data-i18n="pillNew">v9</span><span data-i18n="nBanner"></span></div>
+  <p class="lead" data-i18n="apLead"></p>
+  <div class="row" style="margin:0 0 10px"><button class="b pri" id="apSug" data-testid="ap-suggest" data-i18n="apSuggest"></button></div>
+  <div class="tablewrap"><div class="sl" id="apGrid" data-testid="ap-grid"></div></div>
+  <div class="g2">
+    <div class="card"><h2 data-i18n="apMine"></h2><div id="apMine" data-testid="ap-mine"></div></div>
+    <div class="card"><h2 data-i18n="apLearn"></h2><div id="apStats" class="sm"></div><div id="apPop" class="kv"></div><div id="apSugBox"></div></div>
+  </div>
+  <p class="sm" data-i18n="apNotif"></p><p class="sm" data-i18n="apLimits"></p>
+</section>
+
+<section class="tab" id="tab-buy" data-testid="tab-buy">
+  <h2 data-i18n="byTitle"></h2>
+  <div class="nb"><span class="pill g" data-i18n="pillNew">v9</span><span data-i18n="nBanner"></span></div>
+  <p class="lead" data-i18n="byLead"></p>
+  <div class="grid"><div><label for="byProd" data-i18n="byProd"></label><input id="byProd" data-testid="by-prod" autocomplete="off"></div>
+  <div><label for="byCtry" data-i18n="byCtry"></label><select id="byCtry" data-testid="by-ctry"><option value="CH">CH</option><option value="DE">DE</option><option value="AT">AT</option></select></div></div>
+  <div class="row"><button class="b pri" id="byRun" data-testid="by-run" data-i18n="byRun"></button></div>
+  <div id="byOut" data-testid="by-out"></div>
+  <p class="sm" data-i18n="byNoBuy"></p><p class="sm" data-i18n="byScoreNote"></p>
+</section>
+
+<section class="tab" id="tab-sect" data-testid="tab-sect">
+  <h2 data-i18n="scTitle"></h2>
+  <div class="nb"><span class="pill g" data-i18n="pillNew">v9</span><span data-i18n="nBanner"></span></div>
+  <p class="lead" data-i18n="scLead"></p>
+  <label for="scSel" data-i18n="scPick"></label><select id="scSel" data-testid="sc-sel"></select>
+  <div class="card" style="margin-top:10px" id="scCard" data-testid="sc-card"></div>
+  <div class="g2">
+    <div class="card"><h2 data-i18n="scLoopH"></h2><div class="chat mini" id="scChat"></div><div class="acts" id="scFb"></div><div class="sm" id="scCnt" style="margin-top:6px"></div></div>
+    <div class="card"><h2 data-i18n="scSugH"></h2><div id="scSugBox" data-testid="sc-sug"></div><h2 style="margin-top:12px" data-i18n="scVers"></h2><div id="scVer" data-testid="sc-ver"></div></div>
+  </div>
+  <p class="sm" data-i18n="scNote"></p>
+</section>
+
+<section class="tab" id="tab-cam" data-testid="tab-cam">
+  <h2 data-i18n="cmTitle"></h2>
+  <div class="nb" data-testid="cam-sim"><span class="pill g" data-i18n="pillNew">v9</span><span data-i18n="nBanner"></span></div>
+  <div class="nb" style="border-color:#7f1d1d;color:var(--bad);background:#1c0a0a"><span data-i18n="cmSim"></span></div>
+  <p class="lead" data-i18n="cmLead"></p>
+  <div class="cams" id="cmGrid" data-testid="cam-grid"></div>
+  <div class="g2">
+    <div class="card"><h2 data-i18n="cmDevH"></h2><div id="cmDev"></div></div>
+    <div class="card"><h2 data-i18n="cmChatH"></h2><div class="chat mini" id="cmChat" data-testid="cam-chat"></div><div class="chips" id="cmChips"></div><div id="cmAppr" data-testid="cam-appr"></div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h2 data-i18n="cmPrivH"></h2><ul class="cl"><li data-i18n="cmP1"></li><li data-i18n="cmP2"></li><li data-i18n="cmP3"></li><li data-i18n="cmP4"></li></ul></div>
 </section>
 
 <footer><span data-i18n="foot">All names, amounts and records are fictional. Not tax advice. The commercial Lucy platform is proprietary.</span> · <a href="https://ee-digital.ch" rel="noopener noreferrer">ee-digital.ch</a> · <a href="https://github.com/humbabakurt" rel="noopener noreferrer">github.com/humbabakurt</a></footer>
@@ -403,6 +495,261 @@ $$(".lang button").forEach(function(b){b.addEventListener("click",function(){lan
 applyLang();
 addMsg($("#chat"),"a",R[lang].hi,true);
 addRec("Demo Wi-Fi password","Synthetic-Demo-Secret-123").then(function(){window.__ready=true});
+</script>
+<script>
+(function(){
+"use strict";
+var N={
+en:{tabNew:"✨ What's new",tabAppt:"📅 Appointments",tabBuy:"🛒 Purchase research",tabSect:"🏷️ Sector adaptation",tabCam:"📹 Cameras & smart",
+ex:"[EXAMPLE]",pillNew:"v9",nBanner:"Live in Lucy v9. All data on this tab is [EXAMPLE] data, nothing is real and nothing leaves your browser.",
+nwTitle:"What's new in Lucy",nwChoiceH:"Choice buttons",nwChoiceLead:"After a question, the assistant offers real options as buttons: “Which one should we do?”",
+nwQ:"Which service would you like to book?",nwO1:"Haircut",nwO2:"Colouring",nwQ2:"Which slot suits you?",nwS1:"Tue 10:00",nwS2:"Wed 14:00",nwDone:"Noted: {x}. (example, nothing is booked)",nwWhich:"Which one should we do?",nwReset:"↺ Restart",
+nwLiveH:"Bridge liveness badge",nwLiveLead:"Shows whether the local bridge is alive: green under 60 s, yellow up to 5 min, red after that, grey when not paired.",nwLast:"Last signal from the bridge",
+nwO20:"20 seconds ago",nwO180:"3 minutes ago",nwO540:"9 minutes ago",nwOnone:"never paired",stG:"online",stY:"delayed",stR:"offline",stN:"not paired",
+nwSecH:"Security hardening (v8)",nwSec1:"Subscription gate: customer write endpoints answer 402 when the subscription is not active.",nwSec2:"Search without LIKE patterns (avoids the D1 50-byte LIKE limit).",nwSec3:"Rate limits run as one atomic SQL statement.",
+nwRoadH:"Status & roadmap",sT:"live in v9",sO:"open",
+rd1:"v8: choice buttons, security hardening, bridge badge",rd2:"Appointment management",rd3:"Purchase research bot",rd4:"Sector adaptation (10 sectors)",rd5:"Cameras & smart systems (cameras simulated)",rd7:"Google / Outlook calendar sync",rd8:"E-mail / SMS notifications (needs a provider and approval)",rd9:"Test with real-brand cameras (first customer)",
+apTitle:"Appointment management",apLead:"Customer bots find free slots and book, move and cancel appointments. Click a free slot to let the bot book it.",apSuggest:"Suggest best free slots",apMine:"Booked by the bot",apNone:"Nothing booked yet.",apCancel:"Cancel",apNoShow:"No-show",apLearn:"What the bot learns",apPop:"Popular times",apStat:"bookings {b} · cancellations {c} · no-shows {n}",
+apSugH:"Suggestion (needs your approval)",apSugT:"Haircut: change duration 30 → 45 min (based on the data above)",apOk:"Approve",apNo:"Dismiss",apApplied:"Approved (example). Nothing else was changed.",apDis:"Dismissed.",
+apNotif:"Notifications are written in 5 languages but only queued; sending stays off until you connect an e-mail/SMS provider and approve.",apLimits:"Not yet: Google/Outlook calendar sync (for now: .ics export), deposits, several staff members or rooms.",apBusy:"booked",apCust:"Customer",
+apDays:"Mon 15.12,Tue 16.12,Wed 17.12,Thu 18.12,Fri 19.12",
+byTitle:"Purchase research bot",byLead:"Type a product. The bot finds sellers, reads each seller's page itself, adds up product + shipping + estimated tax and checks shipping to your country.",byProd:"Product",byCtry:"Ship to",byRun:"Run example research",byTop:"Best 3 sellers",byRej:"Rejected sellers (shown separately, with the reason)",
+byUnk:"unknown",byTotal:"Total",byTotalMin:"at least {x}",byShipL:"Shipping",byTaxL:"Est. tax",byProdL:"Product",byTrust:"Trust score",byWhy:{ship:"does not ship to {c}",bot:"page unreadable (bot protection / HTTP 403)",low:"trust score below threshold ({s} < 60)",warn:"on a consumer warning list"},
+byNoBuy:"Lucy never buys for you: there is no buy button. It shows prices and can track a price.",byScoreNote:"Illustrative scoring in this demo: HTTPS, imprint, domain age, Trustpilot, warning lists. Criteria that cannot be read count half and are shown as “unknown”. The bot never makes data up.",byPrice:"Price tracking",
+scTitle:"Sector adaptation",scLead:"At setup the customer picks a sector. The bot starts with that sector's role, tone, quick actions and legal notes, then improves with use.",scPick:"Sector (10 available)",scRole:"Role",scRoleT:"Customer assistant for {s}",scTone:"Tone",scActs:"Quick actions",scLegal:"Legal note",scLegalT:"Swiss data protection (nDSG): inform customers about data processing, collect only what is needed.",
+tn:{f:"friendly",w:"warm",o:"formal"},
+scLoopH:"Learning loop",scQ:"Do you take walk-ins on Saturdays?",scA:"I don't know that yet. I'll pass it on to the team.",scUp:"👍",scDown:"👎",scUnk:"🙈 didn't know this",scCnt:"questions {q} · 👍 {u} · 👎 {d} · unanswered {x}",
+scSugH:"Suggestions",scGen:"Generate suggestions now",scNoSug:"No pending suggestion.",scSug:"New FAQ suggestion: “Do you take walk-ins on Saturdays?” → answer: [draft, the customer writes the real answer]",scAp:"Approve",scRj:"Reject",
+scVers:"Versions",scRestore:"Restore",scCur:"current",scV1:"Template for the sector",scV2:"Profile edited by the customer",scV3:"FAQ added (approved)",scNote:"Nothing is applied without the customer's approval. Every change is saved as a version and can be undone.",
+cmTitle:"Cameras & smart systems",cmSim:"Cameras in these tests were SIMULATED (test pattern + ONVIF simulator). Home Assistant and MQTT were real. Not yet tested with real-brand cameras.",cmLead:"One panel for all cameras and smart devices. Critical actions need a two-step human approval.",
+cmCams:"Entrance,Office,Yard",cmSimTag:"[SIMULATED]",cmRef:"↻ Refresh",cmLive:"▶ Live",cmStop:"■ Stop",cmAgo:"{s} s ago",cmNow:"just now",cmDevH:"Devices (example)",cmChatH:"Tell Lucy",
+cmLight:"Office lights",cmLight2:"Entrance light",cmDoor:"Front door",cmOn:"on",cmOff:"off",cmLocked:"locked",cmUnl:"unlocked",
+cmC1:"Turn off the office lights",cmC2:"Show the entrance camera",cmC3:"Unlock the front door",
+cmR1:"Done: office lights are off.",cmR2:"Entrance camera refreshed.",cmR3:"Front door: this is a critical action. It needs two-step human approval. I cannot confirm it myself.",cmR4:"Front door unlocked after the second confirmation.",cmR5:"Cancelled. The door stays locked.",cmR6:"Wrong code. The door stays locked.",
+cmAp1:"Approve (1/2)",cmDeny:"Deny",cmCode:"Code on screen:",cmConf:"Confirm (2/2)",cmCodePh:"4-digit code",cmPrivH:"Privacy by design",
+cmP1:"Camera passwords stay on the customer's side (gateway on a Raspberry Pi or mini PC) and never reach the panel.",cmP2:"Video stays at the gateway. The panel only receives small snapshots and event records, with automatic deletion after a set number of days.",cmP3:"Critical actions (unlock, switch off the alarm, open the door) need two human steps. The bot cannot do them alone.",cmP4:"In the simulated test: snapshot ≈ 0.3 s, live view 0.4–1.9 s, light off by chat ≈ 0.3 s."},
+de:{tabNew:"✨ Neu",tabAppt:"📅 Termine",tabBuy:"🛒 Einkaufsrecherche",tabSect:"🏷️ Branchenanpassung",tabCam:"📹 Kameras & Smart",
+ex:"[BEISPIEL]",pillNew:"v9",nBanner:"Live in Lucy v9. Alle Daten in diesem Tab sind [BEISPIEL]-Daten, nichts ist echt und nichts verlässt Ihren Browser.",
+nwTitle:"Neu in Lucy",nwChoiceH:"Auswahl-Buttons",nwChoiceLead:"Nach einer Frage bietet der Assistent echte Optionen als Buttons an: «Was sollen wir machen?»",
+nwQ:"Welche Dienstleistung möchten Sie buchen?",nwO1:"Haarschnitt",nwO2:"Färben",nwQ2:"Welcher Termin passt Ihnen?",nwS1:"Di 10:00",nwS2:"Mi 14:00",nwDone:"Notiert: {x}. (Beispiel, nichts wird gebucht)",nwWhich:"Was sollen wir machen?",nwReset:"↺ Neu starten",
+nwLiveH:"Bridge-Live-Anzeige",nwLiveLead:"Zeigt, ob die lokale Bridge lebt: grün unter 60 s, gelb bis 5 Min., danach rot, grau wenn nicht gekoppelt.",nwLast:"Letztes Signal der Bridge",
+nwO20:"vor 20 Sekunden",nwO180:"vor 3 Minuten",nwO540:"vor 9 Minuten",nwOnone:"nie gekoppelt",stG:"online",stY:"verzögert",stR:"offline",stN:"nicht gekoppelt",
+nwSecH:"Sicherheits-Härtung (v8)",nwSec1:"Abo-Sperre: Schreib-Endpunkte für Kunden antworten mit 402, wenn das Abo nicht aktiv ist.",nwSec2:"Suche ohne LIKE-Muster (umgeht das 50-Byte-LIKE-Limit von D1).",nwSec3:"Rate-Limits laufen als ein einziges atomares SQL-Statement.",
+nwRoadH:"Status & Roadmap",sT:"live in v9",sO:"offen",
+rd1:"v8: Auswahl-Buttons, Sicherheits-Härtung, Bridge-Anzeige",rd2:"Terminverwaltung",rd3:"Einkaufsrecherche-Bot",rd4:"Branchenanpassung (10 Branchen)",rd5:"Kameras & Smart-Systeme (Kameras simuliert)",rd7:"Google-/Outlook-Kalendersync",rd8:"E-Mail-/SMS-Benachrichtigungen (braucht Anbieter und Freigabe)",rd9:"Test mit echten Markenkameras (erster Kunde)",
+apTitle:"Terminverwaltung",apLead:"Kunden-Bots finden freie Zeiten und buchen, verschieben und stornieren Termine. Klicken Sie auf eine freie Zeit, damit der Bot sie bucht.",apSuggest:"Beste freie Zeiten vorschlagen",apMine:"Vom Bot gebucht",apNone:"Noch nichts gebucht.",apCancel:"Stornieren",apNoShow:"Nicht erschienen",apLearn:"Was der Bot lernt",apPop:"Beliebte Zeiten",apStat:"Buchungen {b} · Stornos {c} · Nichterscheinen {n}",
+apSugH:"Vorschlag (braucht Ihre Freigabe)",apSugT:"Haarschnitt: Dauer 30 → 45 Min. ändern (anhand der Daten oben)",apOk:"Freigeben",apNo:"Verwerfen",apApplied:"Freigegeben (Beispiel). Sonst wurde nichts geändert.",apDis:"Verworfen.",
+apNotif:"Benachrichtigungen sind in 5 Sprachen geschrieben, werden aber nur eingereiht; der Versand bleibt aus, bis Sie einen E-Mail-/SMS-Anbieter verbinden und freigeben.",apLimits:"Noch nicht: Google-/Outlook-Kalendersync (vorerst .ics-Export), Anzahlungen, mehrere Mitarbeitende oder Räume.",apBusy:"gebucht",apCust:"Kunde",
+apDays:"Mo 15.12,Di 16.12,Mi 17.12,Do 18.12,Fr 19.12",
+byTitle:"Einkaufsrecherche-Bot",byLead:"Produkt eingeben. Der Bot findet Händler, liest jede Händlerseite selbst, rechnet Produkt + Versand + geschätzte Steuer zusammen und prüft den Versand in Ihr Land.",byProd:"Produkt",byCtry:"Lieferland",byRun:"Beispiel-Recherche starten",byTop:"Die 3 besten Händler",byRej:"Aussortierte Händler (separat, mit Grund)",
+byUnk:"unbekannt",byTotal:"Total",byTotalMin:"mindestens {x}",byShipL:"Versand",byTaxL:"Gesch. Steuer",byProdL:"Produkt",byTrust:"Vertrauens-Score",byWhy:{ship:"liefert nicht nach {c}",bot:"Seite nicht lesbar (Bot-Schutz / HTTP 403)",low:"Vertrauens-Score unter dem Schwellenwert ({s} < 60)",warn:"auf einer Verbraucher-Warnliste"},
+byNoBuy:"Lucy kauft nie für Sie: es gibt keinen Kaufen-Button. Es zeigt Preise und kann einen Preis beobachten.",byScoreNote:"Illustrative Bewertung in dieser Demo: HTTPS, Impressum, Domain-Alter, Trustpilot, Warnlisten. Nicht lesbare Kriterien zählen halb und werden als «unbekannt» gezeigt. Der Bot erfindet keine Daten.",byPrice:"Preisbeobachtung",
+scTitle:"Branchenanpassung",scLead:"Beim Einrichten wählt der Kunde seine Branche. Der Bot startet mit Rolle, Ton, Schnellaktionen und rechtlichen Hinweisen dieser Branche und wird mit der Nutzung besser.",scPick:"Branche (10 verfügbar)",scRole:"Rolle",scRoleT:"Kundenassistent für {s}",scTone:"Ton",scActs:"Schnellaktionen",scLegal:"Rechtlicher Hinweis",scLegalT:"Schweizer Datenschutz (nDSG): Kunden über die Datenbearbeitung informieren, nur Nötiges erheben.",
+tn:{f:"freundlich",w:"herzlich",o:"formell"},
+scLoopH:"Lernschleife",scQ:"Nehmen Sie samstags Spontankunden?",scA:"Das weiss ich noch nicht. Ich gebe es ans Team weiter.",scUp:"👍",scDown:"👎",scUnk:"🙈 wusste das nicht",scCnt:"Fragen {q} · 👍 {u} · 👎 {d} · unbeantwortet {x}",
+scSugH:"Vorschläge",scGen:"Vorschläge jetzt erzeugen",scNoSug:"Kein offener Vorschlag.",scSug:"Neuer FAQ-Vorschlag: «Nehmen Sie samstags Spontankunden?» → Antwort: [Entwurf, der Kunde schreibt die echte Antwort]",scAp:"Freigeben",scRj:"Ablehnen",
+scVers:"Versionen",scRestore:"Wiederherstellen",scCur:"aktuell",scV1:"Vorlage der Branche",scV2:"Profil vom Kunden bearbeitet",scV3:"FAQ hinzugefügt (freigegeben)",scNote:"Nichts wird ohne Freigabe des Kunden angewendet. Jede Änderung wird als Version gespeichert und kann rückgängig gemacht werden.",
+cmTitle:"Kameras & Smart-Systeme",cmSim:"Die Kameras in diesen Tests waren SIMULIERT (Testbild + ONVIF-Simulator). Home Assistant und MQTT waren echt. Noch nicht mit echten Markenkameras getestet.",cmLead:"Ein Panel für alle Kameras und Smart-Geräte. Kritische Aktionen brauchen eine zweistufige Freigabe durch einen Menschen.",
+cmCams:"Eingang,Büro,Hof",cmSimTag:"[SIMULIERT]",cmRef:"↻ Aktualisieren",cmLive:"▶ Live",cmStop:"■ Stopp",cmAgo:"vor {s} s",cmNow:"gerade eben",cmDevH:"Geräte (Beispiel)",cmChatH:"Lucy etwas sagen",
+cmLight:"Bürolicht",cmLight2:"Eingangslicht",cmDoor:"Haustür",cmOn:"an",cmOff:"aus",cmLocked:"verriegelt",cmUnl:"entriegelt",
+cmC1:"Bürolicht ausschalten",cmC2:"Eingangskamera zeigen",cmC3:"Haustür entriegeln",
+cmR1:"Erledigt: Bürolicht ist aus.",cmR2:"Eingangskamera aktualisiert.",cmR3:"Haustür: Das ist eine kritische Aktion. Sie braucht eine zweistufige Freigabe durch einen Menschen. Ich kann sie nicht selbst bestätigen.",cmR4:"Haustür nach der zweiten Bestätigung entriegelt.",cmR5:"Abgebrochen. Die Tür bleibt verriegelt.",cmR6:"Falscher Code. Die Tür bleibt verriegelt.",
+cmAp1:"Freigeben (1/2)",cmDeny:"Ablehnen",cmCode:"Code auf dem Bildschirm:",cmConf:"Bestätigen (2/2)",cmCodePh:"4-stelliger Code",cmPrivH:"Datenschutz von Anfang an",
+cmP1:"Kamera-Passwörter bleiben beim Kunden (Gateway auf Raspberry Pi oder Mini-PC) und erreichen das Panel nie.",cmP2:"Das Video bleibt am Gateway. Das Panel erhält nur kleine Schnappschüsse und Ereignisprotokolle, mit automatischer Löschung nach einer einstellbaren Zahl von Tagen.",cmP3:"Kritische Aktionen (Entriegeln, Alarm ausschalten, Tür öffnen) brauchen zwei menschliche Schritte. Der Bot kann sie nicht allein ausführen.",cmP4:"Im simulierten Test: Schnappschuss ≈ 0,3 s, Live-Ansicht 0,4–1,9 s, Licht per Chat aus ≈ 0,3 s."},
+tr:{tabNew:"✨ Yenilikler",tabAppt:"📅 Terminler",tabBuy:"🛒 Satın alma araştırma",tabSect:"🏷️ Sektör uyarlama",tabCam:"📹 Kameralar & Akıllı",
+ex:"[ÖRNEK]",pillNew:"v9",nBanner:"Lucy v9'da canlı. Bu sekmedeki tüm veriler [ÖRNEK] veridir, hiçbiri gerçek değil ve tarayıcınızdan çıkmaz.",
+nwTitle:"Lucy'de yenilikler",nwChoiceH:"Seçenek düğmeleri",nwChoiceLead:"Bir sorudan sonra asistan gerçek seçenekleri düğme olarak sunar: “Hangisini yapalım?”",
+nwQ:"Hangi hizmeti ayırtmak istersiniz?",nwO1:"Saç kesimi",nwO2:"Boya",nwQ2:"Hangi saat uygun?",nwS1:"Sal 10:00",nwS2:"Çar 14:00",nwDone:"Not alındı: {x}. (örnek, hiçbir şey ayrılmadı)",nwWhich:"Hangisini yapalım?",nwReset:"↺ Baştan",
+nwLiveH:"Köprü canlılık rozeti",nwLiveLead:"Yerel köprünün canlı olup olmadığını gösterir: 60 sn altı yeşil, 5 dakikaya kadar sarı, sonrası kırmızı, eşleşmemişse gri.",nwLast:"Köprüden son sinyal",
+nwO20:"20 saniye önce",nwO180:"3 dakika önce",nwO540:"9 dakika önce",nwOnone:"hiç eşleşmedi",stG:"çevrimiçi",stY:"gecikmeli",stR:"çevrimdışı",stN:"eşleşmemiş",
+nwSecH:"Güvenlik sıkılaştırma (v8)",nwSec1:"Abonelik kapısı: abonelik aktif değilse müşteri yazma uçları 402 döner.",nwSec2:"LIKE deseni olmadan arama (D1'in 50 baytlık LIKE sınırını aşar).",nwSec3:"Hız sınırları tek bir atomik SQL ifadesiyle çalışır.",
+nwRoadH:"Durum & yol haritası",sT:"v9'da canlı",sO:"açık",
+rd1:"v8: seçenek düğmeleri, güvenlik sıkılaştırma, köprü rozeti",rd2:"Termin yönetimi",rd3:"Satın alma araştırma botu",rd4:"Sektör uyarlama (10 sektör)",rd5:"Kameralar ve akıllı sistemler (kameralar simüle)",rd7:"Google / Outlook takvim eşitleme",rd8:"E-posta / SMS bildirimleri (sağlayıcı ve onay gerekir)",rd9:"Gerçek marka kamerayla test (ilk müşteri)",
+apTitle:"Termin yönetimi",apLead:"Müşteri botları boş saatleri bulur, termin verir, değiştirir ve iptal eder. Botun ayırtması için boş bir saate tıklayın.",apSuggest:"En iyi boş saatleri öner",apMine:"Botun verdiği terminler",apNone:"Henüz termin yok.",apCancel:"İptal",apNoShow:"Gelmedi",apLearn:"Bot ne öğreniyor",apPop:"Popüler saatler",apStat:"termin {b} · iptal {c} · gelmeme {n}",
+apSugH:"Öneri (onayınızı bekler)",apSugT:"Saç kesimi: süreyi 30 → 45 dk yap (yukarıdaki verilere göre)",apOk:"Onayla",apNo:"Vazgeç",apApplied:"Onaylandı (örnek). Başka hiçbir şey değişmedi.",apDis:"Vazgeçildi.",
+apNotif:"Bildirimler 5 dilde yazılır ama yalnız kuyruğa alınır; e-posta/SMS sağlayıcısı bağlayıp onaylamadan gönderim kapalı kalır.",apLimits:"Henüz yok: Google/Outlook takvim eşitleme (şimdilik .ics dışa aktarma), kapora, birden çok personel veya oda.",apBusy:"dolu",apCust:"Müşteri",
+apDays:"Pzt 15.12,Sal 16.12,Çar 17.12,Per 18.12,Cum 19.12",
+byTitle:"Satın alma araştırma botu",byLead:"Ürünü yazın. Bot satıcıları bulur, her satıcının sayfasını kendisi okur, ürün + kargo + tahmini vergiyi toplar ve ülkenize gönderip göndermediğini kontrol eder.",byProd:"Ürün",byCtry:"Teslim ülkesi",byRun:"Örnek araştırmayı çalıştır",byTop:"En iyi 3 satıcı",byRej:"Elenen satıcılar (ayrı gösterilir, nedeniyle)",
+byUnk:"bilinmiyor",byTotal:"Toplam",byTotalMin:"en az {x}",byShipL:"Kargo",byTaxL:"Tah. vergi",byProdL:"Ürün",byTrust:"Güven puanı",byWhy:{ship:"{c} ülkesine göndermiyor",bot:"sayfa okunamadı (bot koruması / HTTP 403)",low:"güven puanı eşiğin altında ({s} < 60)",warn:"tüketici uyarı listesinde"},
+byNoBuy:"Lucy sizin yerinize satın almaz: satın al düğmesi yok. Fiyatları gösterir ve fiyat takibi yapabilir.",byScoreNote:"Bu demodaki puanlama örnek amaçlıdır: HTTPS, Impressum, alan adı yaşı, Trustpilot, uyarı listeleri. Okunamayan ölçütler yarım puan alır ve “bilinmiyor” diye gösterilir. Bot veri uydurmaz.",byPrice:"Fiyat takibi",
+scTitle:"Sektöre göre uyarlama",scLead:"Kurulumda müşteri sektörünü seçer. Bot o sektörün rolü, üslubu, hızlı eylemleri ve yasal notlarıyla başlar, kullanıldıkça gelişir.",scPick:"Sektör (10 seçenek)",scRole:"Rol",scRoleT:"{s} için müşteri asistanı",scTone:"Üslup",scActs:"Hızlı eylemler",scLegal:"Yasal not",scLegalT:"İsviçre veri koruma (nDSG): müşteriyi veri işleme hakkında bilgilendir, yalnız gerekli veriyi topla.",
+tn:{f:"samimi",w:"sıcak",o:"resmî"},
+scLoopH:"Öğrenme döngüsü",scQ:"Cumartesi randevusuz müşteri alıyor musunuz?",scA:"Bunu henüz bilmiyorum. Ekibe iletiyorum.",scUp:"👍",scDown:"👎",scUnk:"🙈 bunu bilmiyordu",scCnt:"soru {q} · 👍 {u} · 👎 {d} · cevapsız {x}",
+scSugH:"Öneriler",scGen:"Önerileri şimdi üret",scNoSug:"Bekleyen öneri yok.",scSug:"Yeni SSS önerisi: “Cumartesi randevusuz müşteri alıyor musunuz?” → cevap: [taslak, gerçek cevabı müşteri yazar]",scAp:"Onayla",scRj:"Reddet",
+scVers:"Sürümler",scRestore:"Geri yükle",scCur:"güncel",scV1:"Sektör şablonu",scV2:"Profil müşteri tarafından düzenlendi",scV3:"SSS eklendi (onaylandı)",scNote:"Müşteri onaylamadan hiçbir şey uygulanmaz. Her değişiklik sürüm olarak kaydedilir ve geri alınabilir.",
+cmTitle:"Kameralar & akıllı sistemler",cmSim:"Bu testlerdeki kameralar SİMÜLEYDİ (test deseni + ONVIF simülatörü). Home Assistant ve MQTT gerçekti. Gerçek marka kamerayla henüz denenmedi.",cmLead:"Tüm kameralar ve akıllı cihazlar için tek panel. Kritik işler iki adımlı insan onayı ister.",
+cmCams:"Giriş,Ofis,Avlu",cmSimTag:"[SİMÜLE]",cmRef:"↻ Yenile",cmLive:"▶ Canlı",cmStop:"■ Durdur",cmAgo:"{s} sn önce",cmNow:"az önce",cmDevH:"Cihazlar (örnek)",cmChatH:"Lucy'ye söyle",
+cmLight:"Ofis ışıkları",cmLight2:"Giriş ışığı",cmDoor:"Ön kapı",cmOn:"açık",cmOff:"kapalı",cmLocked:"kilitli",cmUnl:"kilit açık",
+cmC1:"Ofis ışıklarını kapat",cmC2:"Giriş kamerasını göster",cmC3:"Ön kapının kilidini aç",
+cmR1:"Tamam: ofis ışıkları kapalı.",cmR2:"Giriş kamerası yenilendi.",cmR3:"Ön kapı: bu kritik bir iş. İki adımlı insan onayı gerekir. Bunu kendim onaylayamam.",cmR4:"İkinci onaydan sonra ön kapının kilidi açıldı.",cmR5:"İptal edildi. Kapı kilitli kalıyor.",cmR6:"Kod yanlış. Kapı kilitli kalıyor.",
+cmAp1:"Onayla (1/2)",cmDeny:"Reddet",cmCode:"Ekrandaki kod:",cmConf:"Kesin onayla (2/2)",cmCodePh:"4 haneli kod",cmPrivH:"Tasarımdan gizlilik",
+cmP1:"Kamera şifreleri müşterinin kendi tarafında kalır (Raspberry Pi veya mini PC üzerindeki ağ geçidi), panele gitmez.",cmP2:"Video ağ geçidinde kalır. Panele yalnız küçük anlık görüntüler ve olay kayıtları gelir, ayarlanabilir gün sayısı sonunda otomatik silinir.",cmP3:"Kritik işler (kilit açma, alarmı kapatma, kapı açma) iki insan adımı ister. Bot bunları tek başına yapamaz.",cmP4:"Simüle testte: anlık görüntü ≈ 0,3 sn, canlı görüntü 0,4–1,9 sn, sohbetle ışık kapatma ≈ 0,3 sn."}
+};
+["en","de","tr"].forEach(function(g){Object.keys(N[g]).forEach(function(k){L[g][k]=N[g][k]})});
+function tt(k){var o=L[lang]&&L[lang][k];return (o!==undefined?o:L.en[k])}
+function fill(s,m){return String(s).replace(/\{(\w+)\}/g,function(_,k){return m[k]})}
+function ex(s){return tt("ex")+" "+s}
+function clear(e){while(e.firstChild)e.removeChild(e.firstChild)}
+function btn(txt,cls,fn,id){var b=el("button",cls||"b",txt);if(id)b.setAttribute("data-testid",id);b.addEventListener("click",fn);return b}
+function bubble(box,who,txt){var m=el("div","msg "+who,txt);box.appendChild(m);box.scrollTop=box.scrollHeight;return m}
+
+/* ---------- What's new ---------- */
+var nw={step:0,picks:[]};
+function renderNew(){
+ var chat=$("#nwChat"),opts=$("#nwOpts");clear(chat);clear(opts);
+ var qs=[[tt("nwQ"),[tt("nwO1"),tt("nwO2")]],[tt("nwQ2"),[tt("nwS1"),tt("nwS2")]]];
+ for(var i=0;i<=Math.min(nw.step,2);i++){
+  if(i<2){var m=bubble(chat,"a",ex(qs[i][0])+"\n"+tt("nwWhich"))}
+  if(i<nw.picks.length)bubble(chat,"u",nw.picks[i])}
+ if(nw.step<2){qs[nw.step][1].forEach(function(o){opts.appendChild(btn(o,"chip",function(){nw.picks.push(o);nw.step++;
+   if(nw.step===2){nw.done=fill(tt("nwDone"),{x:nw.picks.join(" · ")})}renderNew()},"choice"))})}
+ else{bubble(chat,"a",nw.done||"");opts.appendChild(btn(tt("nwReset"),"b",function(){nw={step:0,picks:[]};renderNew()}))}
+ var sel=$("#nwSel");[["20","nwO20"],["180","nwO180"],["540","nwO540"],["-1","nwOnone"]].forEach(function(p,i){sel.options[i].textContent=tt(p[1])});
+ var v=parseInt(sel.value,10),c="n",tx=tt("stN");
+ if(v>=0){if(v<60){c="g";tx=tt("stG")}else if(v<=300){c="y";tx=tt("stY")}else{c="r";tx=tt("stR")}}
+ var bd=$("#nwBadge");bd.className="pill "+c;bd.textContent="● "+tx;bd.setAttribute("data-state",c);
+ var rd=$("#nwRoad");clear(rd);
+ [["rd1","T"],["rd2","T"],["rd3","T"],["rd4","T"],["rd5","T"],["rd7","O"],["rd8","O"],["rd9","O"]].forEach(function(r){
+  var row=el("div","dev");row.appendChild(el("span",null,tt(r[0])));var cl=r[1]==="T"?"p":r[1]==="D"?"y":"n";
+  row.appendChild(el("span","pill "+cl,tt("s"+r[1])));rd.appendChild(row)})
+}
+$("#nwSel").addEventListener("change",renderNew);
+
+/* ---------- Appointments ---------- */
+var HRS=[9,10,11,13,14,15,16];
+var ap={busy:{"0-9":1,"0-11":1,"1-10":1,"1-14":1,"2-9":1,"2-13":1,"3-11":1,"4-15":1},mine:[],pop:{9:3,10:2,11:4,13:1,14:2,15:1,16:0},b:0,c:0,n:0,sug:null,sugOn:false,msg:""};
+function apFreeBest(){var f=[];for(var d=0;d<5;d++)HRS.forEach(function(h){var k=d+"-"+h;if(!ap.busy[k]&&!ap.mine.some(function(m){return m.k===k}))f.push({k:k,d:d,h:h,p:ap.pop[h]||0})});
+ f.sort(function(a,b){return b.p-a.p||a.d-b.d||a.h-b.h});return f.slice(0,3).map(function(x){return x.k})}
+function renderAppt(){
+ var days=tt("apDays").split(","),g=$("#apGrid");clear(g);var best=ap.sugOn?apFreeBest():[];
+ g.appendChild(el("div","h",""));days.forEach(function(d){g.appendChild(el("div","h",d))});
+ HRS.forEach(function(h){g.appendChild(el("div","t",(h<10?"0":"")+h+":00"));
+  for(var d=0;d<5;d++)(function(d,h){var k=d+"-"+h,mine=ap.mine.some(function(m){return m.k===k});var b;
+   if(ap.busy[k]){b=el("button","busy",tt("apBusy"));b.disabled=true}
+   else if(mine){b=el("button","mine","✓ "+tt("ex").replace(/[\[\]]/g,""));b.disabled=true}
+   else{b=el("button",best.indexOf(k)>=0?"sug":"","○");b.setAttribute("data-testid","slot");b.addEventListener("click",function(){
+     ap.mine.push({k:k,d:d,h:h});ap.pop[h]=(ap.pop[h]||0)+1;ap.b++;ap.sug=ap.b>=1;renderAppt()})}
+   g.appendChild(b)})(d,h)});
+ var mine=$("#apMine");clear(mine);
+ if(!ap.mine.length)mine.appendChild(el("p","sm",tt("apNone")));
+ ap.mine.forEach(function(m,i){var r=el("div","dev");r.appendChild(el("span",null,ex(tt("apCust")+" "+(i+1)+" · "+days[m.d]+" "+(m.h<10?"0":"")+m.h+":00")));
+  var a=el("span");a.appendChild(btn(tt("apCancel"),"b danger",function(){ap.mine.splice(i,1);ap.c++;renderAppt()},"ap-cancel"));
+  a.appendChild(document.createTextNode(" "));a.appendChild(btn(tt("apNoShow"),"b",function(){ap.mine.splice(i,1);ap.n++;renderAppt()}));r.appendChild(a);mine.appendChild(r)});
+ $("#apStats").textContent=fill(tt("apStat"),{b:ap.b,c:ap.c,n:ap.n});
+ var pop=$("#apPop");clear(pop);el("span");pop.appendChild(el("span","sm",tt("apPop")+":"));
+ HRS.slice().sort(function(a,b){return (ap.pop[b]||0)-(ap.pop[a]||0)||a-b}).slice(0,4).forEach(function(h){pop.appendChild(el("span","pill p",(h<10?"0":"")+h+":00 ("+(ap.pop[h]||0)+")"))});
+ var sb=$("#apSugBox");clear(sb);
+ if(ap.msg)sb.appendChild(el("p","sm",ap.msg));
+ else if(ap.b+ap.c+ap.n>=1){var c=el("div","dev");c.style.flexDirection="column";c.style.alignItems="flex-start";c.appendChild(el("b",null,tt("apSugH")));c.appendChild(el("span",null,ex(tt("apSugT"))));
+  var a=el("span");a.appendChild(btn(tt("apOk"),"b pri",function(){ap.msg=tt("apApplied");renderAppt()},"ap-approve"));a.appendChild(document.createTextNode(" "));a.appendChild(btn(tt("apNo"),"b",function(){ap.msg=tt("apDis");renderAppt()}));c.appendChild(a);sb.appendChild(c)}
+}
+$("#apSug").addEventListener("click",function(){ap.sugOn=!ap.sugOn;renderAppt()});
+
+/* ---------- Purchase research ---------- */
+var SELL=[
+ {n:"Shop A",d:"shop-a.example",ship:["CH","DE","AT"],p:289,s:9.9,x:0,c:{https:1,imp:1,age:1,tp:1,warn:0}},
+ {n:"Shop B",d:"shop-b.example",ship:["CH","DE","AT"],p:262,s:14.9,x:19.9,c:{https:1,imp:1,age:-1,tp:1,warn:0}},
+ {n:"Shop C",d:"shop-c.example",ship:["CH","DE"],p:275,s:null,x:null,c:{https:1,imp:0,age:1,tp:-1,warn:0}},
+ {n:"Shop D",d:"shop-d.example",ship:["DE"],p:259,s:6.9,x:0,c:{https:1,imp:1,age:1,tp:1,warn:0}},
+ {n:"Shop E",d:"shop-e.example",ship:["CH","DE","AT"],bot:1,c:{}},
+ {n:"Shop F",d:"shop-f.example",ship:["CH","DE","AT"],p:99,s:0,x:0,c:{https:0,imp:0,age:-1,tp:-1,warn:0}},
+ {n:"Shop G",d:"shop-g.example",ship:["CH","DE","AT"],p:120,s:5,x:0,c:{https:1,imp:1,age:1,tp:1,warn:1}}];
+function score(c){var s=0;["https","imp","age","tp"].forEach(function(k){s+=c[k]===1?20:c[k]===-1?10:0});s+=c.warn?0:20;return s}
+function chf(v){return "CHF "+v.toFixed(2)}
+var by={ran:false};
+function renderBuy(){
+ var out=$("#byOut");clear(out);if(!by.ran)return;var ct=$("#byCtry").value,top=[],rej=[];
+ SELL.forEach(function(s){
+  if(s.bot){rej.push([s,fill(tt("byWhy").bot,{})]);return}
+  var sc=score(s.c);
+  if(s.c.warn){rej.push([s,tt("byWhy").warn,sc]);return}
+  if(s.ship.indexOf(ct)<0){rej.push([s,fill(tt("byWhy").ship,{c:ct}),sc]);return}
+  if(sc<60){rej.push([s,fill(tt("byWhy").low,{s:sc}),sc]);return}
+  var known=s.s!=null&&s.x!=null;top.push({s:s,sc:sc,known:known,tot:(s.p||0)+(s.s||0)+(s.x||0)})});
+ top.sort(function(a,b){return (b.known-a.known)||a.tot-b.tot});top=top.slice(0,3);
+ var h=el("h2",null,"🏆 "+tt("byTop"));out.appendChild(h);var w=el("div","tablewrap"),tb=el("table"),hd=el("tr");
+ ["#",tt("byProdL"),tt("byShipL"),tt("byTaxL"),tt("byTotal"),tt("byTrust")].forEach(function(x){hd.appendChild(el("th",x===tt("byProdL")||x===tt("byShipL")||x===tt("byTaxL")||x===tt("byTotal")?"n":null,x))});tb.appendChild(hd);
+ top.forEach(function(r,i){var tr=el("tr");tr.setAttribute("data-testid","by-row");var s=r.s;
+  var td=el("td",null,(i+1)+". "+ex(s.n));td.appendChild(el("div","sm",s.d));tr.appendChild(td);
+  [s.p,s.s,s.x].forEach(function(v,vi){var c=el("td","n");c.setAttribute("data-l",[tt("byProdL"),tt("byShipL"),tt("byTaxL")][vi]);if(v==null){c.appendChild(el("i",null,tt("byUnk")))}else c.textContent=chf(v);tr.appendChild(c)});
+  var tdt=el("td","n",r.known?chf(r.tot):fill(tt("byTotalMin"),{x:chf(r.tot)}));tdt.setAttribute("data-l",tt("byTotal"));tr.appendChild(tdt);
+  var t=el("td");t.setAttribute("data-l",tt("byTrust"));var bar=el("span","score");bar.style.width=(r.sc*0.6)+"px";t.appendChild(bar);t.appendChild(document.createTextNode(r.sc+"/100"));tr.appendChild(t);tb.appendChild(tr)});
+ w.appendChild(tb);out.appendChild(w);
+ var hr=el("h2",null,"🚫 "+tt("byRej"));hr.style.marginTop="14px";out.appendChild(hr);var ul=el("ul","cl");ul.setAttribute("data-testid","by-rej");
+ rej.forEach(function(r){ul.appendChild(el("li",null,ex(r[0].n)+" ("+r[0].d+"): "+r[1]))});out.appendChild(ul);
+ out.appendChild(el("p","sm","📉 "+tt("byPrice")+": "+ex(tt("byProd")))) }
+$("#byRun").addEventListener("click",function(){by.ran=true;renderBuy()});$("#byCtry").addEventListener("change",renderBuy);
+
+/* ---------- Sector adaptation ---------- */
+var SEC=[
+["💇","Hairdresser / Barber","Coiffeur / Barbier","Kuaför / Berber","f","Book|Price list|Opening hours","Termin|Preisliste|Öffnungszeiten","Randevu al|Fiyat listesi|Çalışma saatleri"],
+["🍽️","Restaurant / Gastro","Restaurant / Gastronomie","Restoran / Gastro","w","Book a table|Menu|Allergens","Tisch reservieren|Menü|Allergene","Masa ayırt|Menü|Alerjenler"],
+["🚗","Car service / MOT","Autowerkstatt / MFK","Oto servis / MFK","o","Service appointment|Tyre change|MOT prep","Servicetermin|Reifenwechsel|MFK-Vorbereitung","Servis randevusu|Lastik değişimi|MFK hazırlığı"],
+["🏗️","Construction / Renovation","Bau / Renovation","İnşaat / Tadilat","o","Request a quote|Site visit|Send photos","Offerte anfragen|Besichtigung|Fotos senden","Teklif iste|Keşif randevusu|Fotoğraf gönder"],
+["🩺","Health / Therapy","Gesundheit / Therapie","Sağlık / Terapi","o","Book|Address & directions|Insurance & payment","Termin|Adresse & Anfahrt|Versicherung & Zahlung","Randevu al|Adres & ulaşım|Sigorta & ödeme"],
+["🛍️","Retail / E-commerce","Detailhandel / E-Commerce","Perakende / E-Ticaret","w","Where is my order?|Returns|Find a product","Wo ist meine Bestellung?|Rückgabe|Produkt finden","Siparişim nerede?|İade|Ürün bul"],
+["🏢","Real estate","Immobilien","Emlak","o","Viewing request|Application|New listing alert","Besichtigungsanfrage|Bewerbung|Neue-Inserate-Alarm","Ziyaret talebi|Başvuru|Yeni ilan bildirimi"],
+["🧽","Cleaning","Reinigung","Temizlik","f","Get a quote|Move-out cleaning|Regular cleaning","Offerte|Umzugsreinigung|Regelmässige Reinigung","Teklif al|Taşınma temizliği|Düzenli temizlik"],
+["💼","Consulting / Office","Beratung / Büro","Danışmanlık / Ofis","o","Intro call|Document list|Fees","Erstgespräch|Unterlagenliste|Honorare","Ön görüşme|Belge listesi|Ücretler"],
+["✨","Other","Andere","Diğer","w","Contact|Opening hours","Kontakt|Öffnungszeiten","İletişim|Çalışma saatleri"]];
+var sc={i:0,q:0,u:0,d:0,x:0,sug:false,vers:[1,2],cur:2,fb:null};
+function secName(s){return lang==="de"?s[2]:lang==="tr"?s[3]:s[1]}
+function secActs(s){return (lang==="de"?s[6]:lang==="tr"?s[7]:s[5]).split("|")}
+function renderSect(){
+ var sel=$("#scSel");if(!sel.options.length){SEC.forEach(function(s,i){var o=document.createElement("option");o.value=String(i);sel.appendChild(o)});sel.value="0";
+  sel.addEventListener("change",function(){sc.i=parseInt(sel.value,10);renderSect()})}
+ SEC.forEach(function(s,i){sel.options[i].textContent=s[0]+" "+secName(s)});sel.value=String(sc.i);
+ var s=SEC[sc.i],c=$("#scCard");clear(c);c.appendChild(el("h2",null,s[0]+" "+secName(s)));
+ var kv=function(k,v){var p=el("p","sm");p.appendChild(el("b",null,tt(k)+": "));p.appendChild(document.createTextNode(v));c.appendChild(p)};
+ kv("scRole",fill(tt("scRoleT"),{s:secName(s)}));kv("scTone",tt("tn")[s[4]]);kv("scLegal",tt("scLegalT"));
+ var p=el("p","sm");p.appendChild(el("b",null,tt("scActs")+": "));c.appendChild(p);var ch=el("div","chips");secActs(s).forEach(function(a){ch.appendChild(el("span","chip",a))});c.appendChild(ch);
+ var chat=$("#scChat");clear(chat);bubble(chat,"u",ex(tt("scQ")));bubble(chat,"a",tt("scA"));
+ var fb=$("#scFb");clear(fb);
+ [["scUp","u"],["scDown","d"],["scUnk","x"]].forEach(function(p){fb.appendChild(btn(tt(p[0]),"chip",function(){sc.q++;sc[p[1]]++;renderSect()},"fb-"+p[1]))});
+ $("#scCnt").textContent=fill(tt("scCnt"),{q:sc.q,u:sc.u,d:sc.d,x:sc.x});
+ var sg=$("#scSugBox");clear(sg);
+ if(sc.sug){sg.appendChild(el("p",null,ex(tt("scSug"))));var a=el("div","acts");
+  a.appendChild(btn(tt("scAp"),"b pri",function(){var n=sc.vers.length+1;sc.vers.push(n);sc.cur=n;sc.sug=false;renderSect()},"sc-approve"));
+  a.appendChild(btn(tt("scRj"),"b",function(){sc.sug=false;renderSect()}));sg.appendChild(a)}
+ else{sg.appendChild(el("p","sm",tt("scNoSug")));var g=btn(tt("scGen"),"b",function(){if(sc.x+sc.d>0&&sc.vers.length<3){sc.sug=true;renderSect()}},"sc-gen");sg.appendChild(g)}
+ var vr=$("#scVer");clear(vr);
+ sc.vers.forEach(function(n){var r=el("div","dev");r.appendChild(el("span",null,"v"+n+" · "+tt("scV"+n)));
+  if(n===sc.cur)r.appendChild(el("span","pill g",tt("scCur")));else r.appendChild(btn(tt("scRestore"),"b",function(){sc.cur=n;renderSect()},"sc-restore"));vr.appendChild(r)})
+}
+
+/* ---------- Cameras ---------- */
+var cm={live:-1,age:[8,8,8],lights:{o:true,e:true},door:true,msgs:[],appr:null,tick:0};
+function renderCam(){
+ var g=$("#cmGrid");clear(g);var names=tt("cmCams").split(",");
+ names.forEach(function(nm,i){var card=el("div","cam"),v=el("div","v"+(cm.live===i?" live":""));v.appendChild(el("i",null,tt("cmSimTag")+" CAM"+(i+1)));
+  v.appendChild(el("b",null,cm.live===i?"● LIVE":(cm.age[i]===0?tt("cmNow"):fill(tt("cmAgo"),{s:cm.age[i]}))));card.appendChild(v);
+  var c=el("div","c");c.appendChild(el("b",null,nm));var a=el("div","acts");
+  a.appendChild(btn(tt("cmRef"),"b",function(){cm.age[i]=0;renderCam()}));
+  a.appendChild(btn(cm.live===i?tt("cmStop"):tt("cmLive"),"b pri",function(){cm.live=cm.live===i?-1:i;renderCam()},"cam-live"));c.appendChild(a);card.appendChild(c);g.appendChild(card)});
+ var dv=$("#cmDev");clear(dv);
+ [["cmLight","o"],["cmLight2","e"]].forEach(function(p){var r=el("div","dev");r.appendChild(el("span",null,ex(tt(p[0]))));
+  var b=btn(cm.lights[p[1]]?tt("cmOn"):tt("cmOff"),"b",function(){cm.lights[p[1]]=!cm.lights[p[1]];renderCam()},"dev-"+p[1]);r.appendChild(b);dv.appendChild(r)});
+ var d=el("div","dev");d.appendChild(el("span",null,ex(tt("cmDoor"))));var ds=el("span","pill "+(cm.door?"g":"r"),cm.door?"🔒 "+tt("cmLocked"):"🔓 "+tt("cmUnl"));ds.setAttribute("data-testid","door-state");d.appendChild(ds);dv.appendChild(d);
+ var ch=$("#cmChat");clear(ch);cm.msgs.forEach(function(m){bubble(ch,m[0],m[1])});
+ var cp=$("#cmChips");clear(cp);
+ cp.appendChild(btn(tt("cmC1"),"chip",function(){cm.lights.o=false;cm.msgs.push(["u",tt("cmC1")],["a",tt("cmR1")]);renderCam()},"cam-c1"));
+ cp.appendChild(btn(tt("cmC2"),"chip",function(){cm.age[0]=0;cm.msgs.push(["u",tt("cmC2")],["a",tt("cmR2")]);renderCam()}));
+ cp.appendChild(btn(tt("cmC3"),"chip",function(){if(cm.appr)return;var b=new Uint8Array(2);crypto.getRandomValues(b);cm.appr={step:1,code:String(1000+((b[0]*256+b[1])%9000)),err:false};cm.msgs.push(["u",tt("cmC3")],["a",tt("cmR3")]);renderCam()},"cam-c3"));
+ var ap=$("#cmAppr");clear(ap);
+ if(cm.appr){var card=el("div","dev");card.style.flexDirection="column";card.style.alignItems="flex-start";card.appendChild(el("b",null,"🔐 "+ex(tt("cmDoor"))));
+  var row=el("div","acts");
+  if(cm.appr.step===1){row.appendChild(btn(tt("cmAp1"),"b pri",function(){cm.appr.step=2;renderCam()},"cam-ap1"))}
+  else{card.appendChild(el("span",null,tt("cmCode")+" "+cm.appr.code));var inp=document.createElement("input");inp.setAttribute("data-testid","cam-code");inp.placeholder=tt("cmCodePh");inp.inputMode="numeric";inp.maxLength=4;row.appendChild(inp);
+   row.appendChild(btn(tt("cmConf"),"b pri",function(){if(inp.value===cm.appr.code){cm.door=false;cm.msgs.push(["a",tt("cmR4")]);cm.appr=null}else{cm.msgs.push(["a",tt("cmR6")]);cm.appr=null}renderCam()},"cam-ap2"))}
+  row.appendChild(btn(tt("cmDeny"),"b",function(){cm.msgs.push(["a",tt("cmR5")]);cm.appr=null;renderCam()},"cam-deny"));card.appendChild(row);ap.appendChild(card)}
+}
+
+function renderAll(){renderNew();renderAppt();renderBuy();renderSect();renderCam();
+ var pv=$("#byProd");if(pv&&(!pv.dataset.u))pv.value=ex(lang==="de"?"Kopfhörer X1":lang==="tr"?"Kulaklık X1":"Headphones X1")}
+var _al=applyLang;applyLang=function(){_al();renderAll()};
+$("#byProd").addEventListener("input",function(){this.dataset.u="1"});
+applyLang();
+})();
 </script>
 </body>
 </html>
